@@ -1,93 +1,132 @@
-# Framework_대전_6반_이승형_김성훈
 
+# 📘 **Alkka-gi — 알고리즘 코드 리뷰 플랫폼**
+> **알고리즘 문제 풀이 → 코드 제출 → 리뷰 매칭 → 리뷰 작성까지 자동화**  
+> 개발자들의 알고리즘 풀이 경험을 더 ‘깊고’, ‘체계적’으로 만들어주는 리뷰 중심 플랫폼
 
+## 🚀 소개
+**Alkka-gi(알까기)** 는 알고리즘 문제 풀이 후 팀원들 간 코드 리뷰를 자동 매칭해주는 웹 서비스입니다.  
+캠페인(스터디 그룹)을 만들고, 문제를 등록하면, 기간에 따라:
 
-## Getting started
+1. **코드 제출 기간**
+2. **코드 리뷰 기간**
+3. **종료 후 전체 공개**
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+순으로 진행됩니다.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+코드 제출 종료 시점에 자동으로 **서로 리뷰해야 하는 사용자 매칭**이 생성되며,  
+리뷰어는 상대방의 코드에 대해 **댓글/대댓글/라인 리뷰**, **좋아요**, **성능 비교** 등을 진행할 수 있습니다.
 
-## Add your files
+---
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+## ✨ 주요 기능
+
+### 🧑‍🤝‍🧑 캠페인 기능
+- 캠페인 생성 / 수정 / 삭제 (관리자)
+- 캠페인 참여 / 참여 여부에 따른 기능 제한
+- 문제 목록 조회 (제출/리뷰/종료 상태 표시)
+- 상태에 따라 자동으로 화면 분기 (제출 페이지 ↔ 리뷰 페이지)
+
+### 🧩 문제 & 제출
+- 코드 제출(언어 선택, 실행시간, 메모리 입력)
+- 코드 상세 페이지
+- 내가 푼 문제 목록
+- 언어/시간/메모리/알고리즘 태그 기반 필터
+
+### 🔍 코드 리뷰
+- 리뷰 매칭 알고리즘 기반 자동 리뷰어 지정
+- 코드 리뷰 조회
+- 댓글 / 대댓글 / 라인 리뷰 (추가 예정)
+- 리뷰 좋아요 기능
+- 내가 해야 하는 리뷰 / 받은 리뷰 / 한 리뷰 목록
+
+### 🔒 인증 & 계정
+- JWT + Refresh Token 기반 인증
+- Redis 기반 세션 관리
+- 로그인 / 회원가입 / 로그아웃
+- 이메일·닉네임 중복 체크
+- 프로필 이미지 업로드 및 수정
+
+### 🎛 관리자 기능
+- 캠페인 관리
+- 문제 등록/삭제/검색
+
+---
+
+## 🏗 기술 스택
+
+### Backend
+- **Java / Spring Boot**
+- **Spring Security + JWT**
+- **Redis**
+- **JPA(Hibernate)**  
+- **MySQL**
+
+### Frontend
+- **React / Next.js**
+- **Axios**
+- **CodeMirror**
+
+### Infra
+- **Docker**
+- **Nginx**
+- **Koyeb / AWS EC2**
+- **GitHub Actions (CI/CD)**
+
+---
+
+## 📐 프로젝트 구조 (예시)
 
 ```
-cd existing_repo
-git remote add origin https://lab.ssafy.com/sdzx0719/framework_alkkagi_t03.git
-git branch -M master
-git push -uf origin master
+backend/
+ ├─ src/main/java
+ │   ├─ domain
+ │   ├─ controller
+ │   ├─ service
+ │   ├─ repository
+ │   └─ global
+
+frontend/
+ ├─ components/
+ ├─ pages/
+ ├─ hooks/
+ ├─ apis/
+ └─ utils/
 ```
 
-## Integrate with your tools
+---
 
-- [ ] [Set up project integrations](https://lab.ssafy.com/sdzx0719/framework_alkkagi_t03/-/settings/integrations)
+## 🗂 WBS & 일정  
+프로젝트 진행 계획은 아래 파일을 참고하세요:
 
-## Collaborate with your team
+- **WBS.pdf**
+- **GanttChart.xlsx**
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+---
 
-## Test and Deploy
+## 🧮 리뷰 매칭 알고리즘
+1. 제출 기간 종료 시 Trigger 발생  
+2. 제출 사용자 목록 조회  
+3. N명 기반 교차 리뷰 매칭  
+4. "내가 리뷰해야 하는 사람" / "나를 리뷰하는 사람" 목록 생성  
+5. 리뷰 기간 동안만 수정 가능  
+6. 종료 후 전체 공개  
 
-Use the built-in continuous integration in GitLab.
+---
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+## 🧪 테스트 전략
+- API 단위 테스트 (JUnit)
+- 프론트 기능 테스트
+- 제출 → 매칭 → 리뷰 흐름 통합 테스트  
 
-***
+---
 
-# Editing this README
+## 🚀 배포
+- Docker 기반
+- Nginx + HTTPS
+- GitHub Actions CI/CD  
+- Koyeb / EC2 배포
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+---
 
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+## 👥 기여
+기여 가이드라인 및 템플릿은 추후 추가될 예정입니다.
