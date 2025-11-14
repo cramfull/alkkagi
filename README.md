@@ -62,7 +62,7 @@
 - **MySQL**
 
 ### Frontend
-- **React / Next.js**
+- **Vue.js**
 - **Axios**
 - **CodeMirror**
 
