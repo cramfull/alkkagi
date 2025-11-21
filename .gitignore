@@ -8,6 +8,15 @@
 # Log file
 *.log
 
+### macOS ###
+# General
+.DS_Store
+.AppleDouble
+.LSOverride
+
+*.idea
+/.idea
+
 # BlueJ files
 *.ctxt
 
