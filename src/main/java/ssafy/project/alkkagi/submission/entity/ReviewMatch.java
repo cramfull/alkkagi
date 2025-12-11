@@ -16,6 +16,6 @@ public class ReviewMatch {
 
     private Long revieweeId;
 
-    private Long submissionId;
+    private Long revieweeSubmissionId;
 
 }

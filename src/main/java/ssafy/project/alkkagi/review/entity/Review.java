@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.review.entity;
 
+import jakarta.annotation.Nullable;
 import lombok.*;
 
 import java.time.LocalDateTime;
@@ -14,6 +15,7 @@ public class Review {
 
     private String content;
 
+    @Nullable
     private Long codeLine;
 
     private Long likeCount;
@@ -26,6 +28,7 @@ public class Review {
 
     private Long submissionId;
 
+    @Nullable
     private Long parentReviewId;
 
 }
