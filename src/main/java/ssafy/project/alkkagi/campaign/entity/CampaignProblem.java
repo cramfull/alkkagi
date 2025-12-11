@@ -8,7 +8,7 @@ import java.time.LocalDateTime;
 @AllArgsConstructor
 @Builder
 @Getter
-public class CampaignProblems {
+public class CampaignProblem {
 
     private Long id;
 
