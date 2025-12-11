@@ -24,6 +24,8 @@ public class Submission {
 
     private Boolean isSuccess;
 
+    private Long viewCount;
+
     private LocalDateTime createdAt;
 
     private LocalDateTime modifiedAt;
