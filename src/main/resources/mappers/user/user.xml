@@ -13,5 +13,22 @@
     <select id="findByEmail" parameterType="String" resultType="ssafy.project.alkkagi.user.entity.User">
         SELECT * FROM users WHERE email = #{email}
     </select>
+    
+    <select id="existsByEmail" parameterType="String" resultType="boolean">
+        SELECT COUNT(*) FROM users WHERE email = #{email}
+    </select>
+
+    <select id="existsByNickname" parameterType="String" resultType="boolean">
+        SELECT COUNT(*) FROM users WHERE nickname = #{nickname}
+    </select>
+
+    <select id="findById" parameterType="Long" resultType="ssafy.project.alkkagi.user.entity.User">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <select id="findByEmailContainingIgnoreCase" parameterType="ssafy.project.alkkagi.user.entity.User">
+        SELECT * FROM users
+        WHERE UPPER(email) LIKE CONCAT('%', UPPER(#{content}), '%')
+    </select>
 
 </mapper>
