@@ -26,4 +26,9 @@
         SELECT * FROM users WHERE id = #{id}
     </select>
 
+    <select id="findByEmailContainingIgnoreCase" parameterType="ssafy.project.alkkagi.user.entity.User">
+        SELECT * FROM users
+        WHERE UPPER(email) LIKE CONCAT('%', UPPER(#{content}), '%')
+    </select>
+
 </mapper>

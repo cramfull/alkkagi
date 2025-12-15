@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
+import ssafy.project.alkkagi.commons.utils.S3Service;
 import ssafy.project.alkkagi.user.dto.request.*;
 import ssafy.project.alkkagi.user.dto.response.*;
 import ssafy.project.alkkagi.user.entity.User;
@@ -29,10 +30,14 @@ import java.util.List;
 @Slf4j
 public class UserServiceImpl implements UserService {
 
+    private static final Long SEARCH_CONTENT_LIMIT = 20L;
+    public static final String DEFAULT_USER_IMAGE = "https://d3ud9ocg2cusae.cloudfront.net/files/8/0f3b175d-1d3f-4b70-8438-5466f154a0b6.png";
+
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
+    private final S3Service s3Service;
 
     @Override
     public void signup(UserSignupRequest signupRequest) {
@@ -139,7 +144,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UpdateUserProfileImageResponseDto updateUserProfileImage(Long userId, MultipartFile image) {
 
-        User user = userRepository.findById(userId)
+        User user = userMapper.findById(userId)
                 .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
 
         String newImageUrl = s3Service.uploadProfileImage(image, userId);
@@ -154,7 +159,7 @@ public class UserServiceImpl implements UserService {
     @Override
     public UpdateUserProfileImageResponseDto updateDefaultProfileImage(Long userId) {
 
-        User user = userRepository.findById(userId)
+        User user = userMapper.findById(userId)
                 .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
 
         user.updateProfileImage(DEFAULT_USER_IMAGE);
@@ -178,7 +183,7 @@ public class UserServiceImpl implements UserService {
         }
 
         // IgnoreCase -> 대소문자 구별 X 모두 나타냄
-        List<SearchUserResponseDto> users = userRepository.findByEmailContainingIgnoreCase(content).stream()
+        List<SearchUserResponseDto> users = userMapper.findByEmailContainingIgnoreCase(content).stream()
                 .map(SearchUserResponseDto::from)
                 .toList();
 

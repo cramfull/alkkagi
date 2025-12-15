@@ -3,6 +3,7 @@ package ssafy.project.alkkagi.user.repository;
 import org.apache.ibatis.annotations.Mapper;
 import ssafy.project.alkkagi.user.entity.User;
 
+import java.util.List;
 import java.util.Optional;
 
 // C R U D(사용자 삭제 SOFT DELETE)
@@ -21,5 +22,7 @@ public interface UserMapper {
 
     // ID로 회원 조회
     Optional<User> findById(Long id);
+
+    List<User> findByEmailContainingIgnoreCase(String content);
 
 }
