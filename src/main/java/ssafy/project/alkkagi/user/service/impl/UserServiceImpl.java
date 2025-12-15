@@ -10,17 +10,18 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
-import ssafy.project.alkkagi.user.dto.request.LocalLoginRequestDto;
-import ssafy.project.alkkagi.user.dto.request.UserSignupRequest;
-import ssafy.project.alkkagi.user.dto.response.AuthResultDto;
-import ssafy.project.alkkagi.user.dto.response.LocalLoginResponseDto;
+import ssafy.project.alkkagi.user.dto.request.*;
+import ssafy.project.alkkagi.user.dto.response.*;
 import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 import ssafy.project.alkkagi.user.service.UserService;
 import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
+
+import java.util.List;
 
 @Service
 @Transactional
@@ -78,5 +79,111 @@ public class UserServiceImpl implements UserService {
                 .accessToken(accessToken)
                 .build();
     }
+    @Override
+    @Transactional(readOnly = true)
+    public CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto) {
+
+        boolean result = userMapper.existsByEmail(checkDuplicateEmailRequestDto.getEmail());
+        CheckDuplicateEmailResponseDto responseDto = null;
+
+        if (result) {
+            responseDto = new CheckDuplicateEmailResponseDto(false);
+        } else {
+            responseDto = new CheckDuplicateEmailResponseDto(true);
+        }
+
+        return responseDto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public CheckDuplicateNicknameResponseDto isAvailableNickname(CheckDuplicateNicknameRequestDto checkDuplicateNicknameRequestDto) {
+        boolean result = userMapper.existsByNickname(checkDuplicateNicknameRequestDto.getNickname());
+        CheckDuplicateNicknameResponseDto responseDto = null;
+
+        if (result) {
+            responseDto = new CheckDuplicateNicknameResponseDto(false);
+        } else {
+            responseDto = new CheckDuplicateNicknameResponseDto(true);
+        }
+
+        return responseDto;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public UserInfoResponseDto getOneUserInfo(Long userId) {
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
+
+        return UserInfoResponseDto.from(user);
+    }
+
+    @Override
+    public UpdateUserInfoResponseDto updateUserInfo(Long userId, UpdateUserInfoRequestDto updateUserInfoRequestDto) {
+
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
+
+        if (userMapper.existsByNickname(updateUserInfoRequestDto.getNickname())) {
+            throw new CustomException("이미 존재하는 닉네임입니다.", ErrorCode.ALREADY_EXISTS_NICKNAME);
+        }
+
+        // TODO : 닉네임 수정시, 화면에서도 중복 체크 버튼을 해줘야한다. 이 부분은 아직 말을 안한 거 같다. -> 에러로 처리하진 않겠다. 중복체크는 에러가 아니다.
+
+        user.updateUserInfo(updateUserInfoRequestDto.getNickname(), updateUserInfoRequestDto.getDescription());
+
+        return UpdateUserInfoResponseDto.from(user);
+    }
+
+    @Override
+    public UpdateUserProfileImageResponseDto updateUserProfileImage(Long userId, MultipartFile image) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
+
+        String newImageUrl = s3Service.uploadProfileImage(image, userId);
+
+        user.updateProfileImage(newImageUrl);
+        // userRepository.save(user); -> 이 부분을 하지 않아도 된다. 배웠습니다..
+        //**이유:** `@Transactional` 안에서 Entity를 변경하면 트랜잭션 커밋 시 자동으로 UPDATE 쿼리가 날아갑니다.
+
+        return UpdateUserProfileImageResponseDto.from(newImageUrl);
+    }
+
+    @Override
+    public UpdateUserProfileImageResponseDto updateDefaultProfileImage(Long userId) {
+
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
+
+        user.updateProfileImage(DEFAULT_USER_IMAGE);
+        return UpdateUserProfileImageResponseDto.from(DEFAULT_USER_IMAGE);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public ListSearchUserResponseDto searchUserListByContent(String content) {
+
+        if(content.isEmpty()) {
+            throw new CustomException("빈값은 검색할 수 없습니다.", ErrorCode.SEARCH_EMPTY_CONTENT);
+        }
+
+        if (content.length() > SEARCH_CONTENT_LIMIT) {
+            throw new CustomException(String.format("회원 검색 길이는 %d자 이상 검색할 수 없습니다.", SEARCH_CONTENT_LIMIT), ErrorCode.SEARCH_CONTENT_LENGTH_OVER);
+        }
+
+        if (!content.matches("^[a-zA-Z0-9가-힣@._-]+$")) {
+            throw new CustomException("검색어에 특수문자를 포함할 수 없습니다.", ErrorCode.INVALID_PARAMETER);
+        }
+
+        // IgnoreCase -> 대소문자 구별 X 모두 나타냄
+        List<SearchUserResponseDto> users = userRepository.findByEmailContainingIgnoreCase(content).stream()
+                .map(SearchUserResponseDto::from)
+                .toList();
+
+        return new ListSearchUserResponseDto(users);
+    }
+
 
 }

@@ -5,4 +5,5 @@ import org.apache.ibatis.annotations.Mapper;
 // C R U D
 @Mapper
 public interface CampaignMapper {
+
 }

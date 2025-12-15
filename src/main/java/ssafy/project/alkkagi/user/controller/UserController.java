@@ -5,13 +5,14 @@ import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
-import ssafy.project.alkkagi.user.dto.request.LocalLoginRequestDto;
-import ssafy.project.alkkagi.user.dto.request.UserSignupRequest;
-import ssafy.project.alkkagi.user.dto.response.AuthResultDto;
-import ssafy.project.alkkagi.user.dto.response.LocalLoginResponseDto;
+import ssafy.project.alkkagi.user.dto.request.*;
+import ssafy.project.alkkagi.user.dto.response.*;
 import ssafy.project.alkkagi.user.service.UserService;
+import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
 @RestController
 @RequestMapping("/api/v1/users")
@@ -33,6 +34,72 @@ public class UserController {
         AuthResultDto authResultDto = userService.login(requestDto, request, response);
         response.setHeader("Authorization", authResultDto.getAccessToken());
         return SuccessResponse.success("로그인에 성공했습니다.", authResultDto.getLocalLoginResponseDto());
+    }
+
+    @PostMapping("/check/emails")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse checkDuplicateEmail(@RequestBody CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto) {
+        CheckDuplicateEmailResponseDto checkDuplicateEmailResponseDto = userService.isAvailableEmail(checkDuplicateEmailRequestDto);
+        if (checkDuplicateEmailResponseDto.isAvailable()) {
+            return SuccessResponse.success("사용가능한 이메일입니다.", checkDuplicateEmailResponseDto);
+        } else {
+            return SuccessResponse.success("이미 존재하는 이메일입니다.", checkDuplicateEmailResponseDto);
+        }
+    }
+
+    @PostMapping("/check/nicknames")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse checkDuplicateNickname(@RequestBody CheckDuplicateNicknameRequestDto checkDuplicateNicknameRequestDto) {
+        CheckDuplicateNicknameResponseDto checkDuplicateNicknameResponseDto = userService.isAvailableNickname(checkDuplicateNicknameRequestDto);
+        if (checkDuplicateNicknameResponseDto.isAvailable()) {
+            return SuccessResponse.success("사용가능한 닉네임입니다.", checkDuplicateNicknameResponseDto);
+        } else {
+            return SuccessResponse.success("이미 존재하는 닉네임입니다.", checkDuplicateNicknameResponseDto);
+        }
+    }
+
+    @GetMapping("/profiles")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getUserInfo(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        UserInfoResponseDto userInfoResponseDto = userService.getOneUserInfo(userId);
+        return SuccessResponse.success("유저 정보 조회에 성공했습니다.", userInfoResponseDto);
+    }
+
+    @PutMapping("/profiles")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse updateUserInfo(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody UpdateUserInfoRequestDto updateUserInfoRequestDto) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        UpdateUserInfoResponseDto updateUserInfoResponseDto = userService.updateUserInfo(userId, updateUserInfoRequestDto);
+        return SuccessResponse.success("사용자 정보 수정에 성공했습니다.", updateUserInfoResponseDto);
+    }
+
+    @PostMapping("/profile-images")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse uploadProfileImage(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestPart("image") MultipartFile image
+    ) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        UpdateUserProfileImageResponseDto updateUserProfileImageResponseDto = userService.updateUserProfileImage(userId, image);
+        return SuccessResponse.success("프로필 사진 수정에 성공했습니다.", updateUserProfileImageResponseDto);
+    }
+
+    @PutMapping("/profile-images")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteProfileImage(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        UpdateUserProfileImageResponseDto updateUserProfileImageResponseDto = userService.updateDefaultProfileImage(userId);
+        return SuccessResponse.success("프로필 사진 삭제에 성공했습니다.", updateUserProfileImageResponseDto);
+    }
+
+    @GetMapping("/search/members")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse searchUsersInGroupRoom(@RequestParam("content") String content) {
+        ListSearchUserResponseDto listSearchUserResponseDto = userService.searchUserListByContent(content);
+        return SuccessResponse.success("유저 조회에 성공했습니다.", listSearchUserResponseDto);
     }
 
 }
