@@ -6,9 +6,11 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
-import ssafy.project.alkkagi.campaign.dto.response.CampaignResponseDto;
+import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -20,7 +22,7 @@ public class CampaignController {
     @GetMapping("/lists")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getAllCampaigns() {
-        CampaignResponseDto campaignResponseDto = campaignService.getAllCampaignsLists();
-        return SuccessResponse.success("캠페인 리스트 조회 성공", campaignResponseDto);
+        List<Campaign> campaignList = campaignService.findAll();
+        return SuccessResponse.success("캠페인 리스트 조회 성공", campaignList);
     }
 }

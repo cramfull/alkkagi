@@ -1,12 +1,12 @@
 package ssafy.project.alkkagi.campaign.repository;
 
 import org.apache.ibatis.annotations.Mapper;
-import ssafy.project.alkkagi.campaign.dto.response.CampaignResponseListDto;
+import ssafy.project.alkkagi.campaign.entity.Campaign;
+
+import java.util.List;
 
 // C R U D
 @Mapper
 public interface CampaignMapper {
-
-    CampaignResponseListDto getAllCampaignLists();
-
+    List<Campaign> findAll();
 }
