@@ -12,4 +12,14 @@ public interface UserMapper {
     void signup(User user);
 
     Optional<User> findByEmail(String email);
+
+    // 이메일 중복 확인 (존재하면 true, 아니면 false)
+    boolean existsByEmail(String email);
+
+    // 닉네임 중복 확인 (존재하면 true, 아니면 false)
+    boolean existsByNickname(String nickname);
+
+    // ID로 회원 조회
+    Optional<User> findById(Long id);
+
 }
