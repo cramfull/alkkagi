@@ -11,7 +11,7 @@ public interface CampaignService {
 
     void createCampaign(Long userId, Campaign campaign, MultipartFile file);
 
-    Campaign updateCampaign(Long userId, Long campaignId);
+    Campaign updateCampaignImage(Long userId, Long campaignId, MultipartFile file);
 
     void deleteCampaign(Long userId, Long campaignId);
 

@@ -32,4 +32,16 @@
         WHERE id = #{id}
     </update>
 
+    <select id="findById" parameterType="Long" resultType="ssafy.project.alkkagi.campaign.entity.Campaign">
+        SELECT *
+        FROM campaigns
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteCampaign" parameterType="Long">
+        DELETE
+        FROM campaigns
+        WHERE id = #{id}
+    </delete>
+
 </mapper>

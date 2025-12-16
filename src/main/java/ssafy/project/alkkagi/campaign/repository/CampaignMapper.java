@@ -11,9 +11,9 @@ import java.util.List;
 public interface CampaignMapper {
     List<Campaign> findAll(); // R
 
-    void createCampaign(Campaign campaign); // C
+    Campaign findById(Long campaignId);
 
-    Campaign updateCampaign(Long campaignId); // U
+    void createCampaign(Campaign campaign); // C
 
     void deleteCampaign(Long campaignId); // D
 

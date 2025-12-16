@@ -39,11 +39,13 @@ public class CampaignController {
 
     @PutMapping("/{campaignId}") // ADMIN
     @ResponseStatus(HttpStatus.OK)
-    public SuccessResponse updateCampaignByAdmin(
+    public SuccessResponse updateCampaignImageByAdmin(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @PathVariable("campaignId") Long campaignId) {
-
-        return null;
+            @PathVariable("campaignId") Long campaignId,
+            @RequestPart("thumbnail") MultipartFile file) {
+        Long userId = customUserDetails.getUserId();
+        Campaign campaign = campaignService.updateCampaignImage(userId, campaignId, file);
+        return SuccessResponse.success("캠페인 이미지 수정 성공", campaign);
     }
 
     @DeleteMapping("/{campaignId}") // ADMIN
@@ -51,8 +53,9 @@ public class CampaignController {
     public SuccessResponse deleteCampaignByAdmin(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("campaignId") Long campaignId) {
-
-        return null;
+        Long userId = customUserDetails.getUserId();
+        campaignService.deleteCampaign(userId, campaignId);
+        return SuccessResponse.success("캠페인 삭제 성공", null);
     }
 
 
