@@ -32,6 +32,6 @@ public class Submission {
 
     private Long userId;
 
-    private Long programProblemId;
+    private Long campaignProblemId;
 
 }

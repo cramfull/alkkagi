@@ -24,7 +24,7 @@ public class CampaignProblem {
 
     private LocalDateTime modifiedAt;
 
-    private Long programId;
+    private Long campaignId;
 
     private Long problemId;
 
