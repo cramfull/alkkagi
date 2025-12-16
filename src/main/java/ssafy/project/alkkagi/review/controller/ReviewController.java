@@ -1,0 +1,75 @@
+package ssafy.project.alkkagi.review.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.web.bind.annotation.*;
+import ssafy.project.alkkagi.commons.dto.SuccessResponse;
+import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
+import ssafy.project.alkkagi.review.entity.Review;
+import ssafy.project.alkkagi.review.service.ReviewService;
+import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
+
+@RestController
+@RequiredArgsConstructor
+@RequestMapping("/reviews")
+public class ReviewController {
+
+    private final ReviewService reviewService;
+
+    @GetMapping("/{submissionId}")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SuccessResponse detailReviewInSubmission(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("submissionId") Long submissionId
+    ) {
+
+        return null;
+
+    }
+
+    @PostMapping("")
+    @ResponseStatus(HttpStatus.CREATED)
+    public SuccessResponse createReview(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody CreateReviewRequestDto createReviewRequestDto
+    ) {
+        Long userId = customUserDetails.getUserId();
+        reviewService.createReview(userId, createReviewRequestDto);
+        return SuccessResponse.success("리뷰 작성 완료!", null);
+
+    }
+
+    @PutMapping("/{reviewId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse updateReview(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @RequestBody Review review, // DTO 만들기
+            @PathVariable("reviewId") Long reviewId
+    ) {
+
+        return null;
+    }
+
+    @DeleteMapping("/{reviewId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse deleteReview(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("reviewId") Long reviewId
+    ) {
+
+        return null;
+    }
+
+    @PostMapping("/{reviewId}/likes")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse likeReview(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("reviewId") Long reviewId
+    ) {
+
+        return null;
+    }
+
+
+}
