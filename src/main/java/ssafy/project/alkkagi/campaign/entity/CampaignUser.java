@@ -12,13 +12,15 @@ public class CampaignUser {
 
     private Long id;
 
-    private CampaignUserStatus campaignUserStatus;
+    @Builder.Default
+    private CampaignUserStatus campaignUserStatus = CampaignUserStatus.ACTIVE;
 
     private LocalDateTime createdAt;
 
     private LocalDateTime modifiedAt;
 
-    private Long penaltyCount;
+    @Builder.Default
+    private Long penaltyCount = 0L;
 
     private Long campaignId;
 

@@ -58,5 +58,27 @@ public class CampaignController {
         return SuccessResponse.success("캠페인 삭제 성공", null);
     }
 
+    @GetMapping("/join/{campaignId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse joinCampaign(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("campaignId") Long campaignId) {
+
+        Long userId = customUserDetails.getUserId();
+        campaignService.joinCampaign(userId, campaignId);
+        return SuccessResponse.success("캠페인 참여 성공", null);
+    }
+
+    @DeleteMapping("/withdraw/{campaignId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse withdrawCampaign(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("campaignId") Long campaignId) {
+
+        Long userId = customUserDetails.getUserId();
+        campaignService.withdrawCampaign(userId, campaignId);
+        return SuccessResponse.success("캠페인 탈퇴 성공", null);
+    }
+
 
 }

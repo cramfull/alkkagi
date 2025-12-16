@@ -15,4 +15,8 @@ public interface CampaignService {
 
     void deleteCampaign(Long userId, Long campaignId);
 
+    void joinCampaign(Long userId, Long campaignId);
+
+    void withdrawCampaign(Long userId, Long campaignId);
+
 }
