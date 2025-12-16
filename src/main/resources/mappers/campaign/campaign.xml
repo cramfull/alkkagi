@@ -2,7 +2,46 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
-<mapper namespace="ssafy.project.alkkagi.user.repository.CampaignMapper">
+<mapper namespace="ssafy.project.alkkagi.campaign.repository.CampaignMapper">
 
+    <select id="findAll" resultType="ssafy.project.alkkagi.campaign.entity.Campaign">
+        SELECT
+            id,
+            title,
+            description,
+            thumbnail,
+            capacity,
+            start_date AS startDate,
+            end_date AS endDate,
+            created_at AS createdAt,
+            modified_at AS modifiedAt
+        FROM campaigns
+    </select>
+
+    <insert id="createCampaign" parameterType="ssafy.project.alkkagi.campaign.entity.Campaign"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO campaigns
+            (title, description, thumbnail, capacity, start_date, end_date, created_at, modified_at)
+        VALUES
+            (#{title}, #{description}, #{thumbnail}, #{capacity}, #{startDate}, #{endDate}, now(), now())
+    </insert>
+
+    <update id="updateThumbnail">
+        UPDATE campaigns
+        SET thumbnail = #{thumbnail}
+        WHERE id = #{id}
+    </update>
+
+    <select id="findById" parameterType="Long" resultType="ssafy.project.alkkagi.campaign.entity.Campaign">
+        SELECT *
+        FROM campaigns
+        WHERE id = #{id}
+    </select>
+
+    <delete id="deleteCampaign" parameterType="Long">
+        DELETE
+        FROM campaigns
+        WHERE id = #{id}
+    </delete>
 
 </mapper>

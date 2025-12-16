@@ -1,12 +1,21 @@
 package ssafy.project.alkkagi.campaign.repository;
 
 import org.apache.ibatis.annotations.Mapper;
-import ssafy.project.alkkagi.campaign.dto.response.CampaignResponseListDto;
+import org.apache.ibatis.annotations.Param;
+import ssafy.project.alkkagi.campaign.entity.Campaign;
+
+import java.util.List;
 
 // C R U D
 @Mapper
 public interface CampaignMapper {
+    List<Campaign> findAll(); // R
 
-    CampaignResponseListDto getAllCampaignLists();
+    Campaign findById(Long campaignId);
 
+    void createCampaign(Campaign campaign); // C
+
+    void deleteCampaign(Long campaignId); // D
+
+    void updateThumbnail(@Param("id") Long id, @Param("thumbnail") String thumbnail);
 }

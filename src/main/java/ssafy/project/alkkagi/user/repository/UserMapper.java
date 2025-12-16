@@ -2,6 +2,7 @@ package ssafy.project.alkkagi.user.repository;
 
 import org.apache.ibatis.annotations.Mapper;
 import ssafy.project.alkkagi.user.entity.User;
+import ssafy.project.alkkagi.user.entity.UserRole;
 
 import java.util.List;
 import java.util.Optional;
@@ -13,6 +14,8 @@ public interface UserMapper {
     void signup(User user);
 
     Optional<User> findByEmail(String email);
+
+    UserRole findUserRoleById(Long id);
 
     // 이메일 중복 확인 (존재하면 true, 아니면 false)
     boolean existsByEmail(String email);

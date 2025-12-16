@@ -31,4 +31,10 @@
         WHERE UPPER(email) LIKE CONCAT('%', UPPER(#{content}), '%')
     </select>
 
+    <select id="findUserRoleById" parameterType="Long" resultType="ssafy.project.alkkagi.user.entity.UserRole">
+        SELECT user_role
+        FROM users
+        WHERE id = #{id}
+    </select>
+
 </mapper>
