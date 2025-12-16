@@ -2,7 +2,8 @@ package ssafy.project.alkkagi.campaign.service;
 
 import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
-
+import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
+import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestDto;
 import java.util.List;
 
 public interface CampaignService {
@@ -19,4 +20,8 @@ public interface CampaignService {
 
     void withdrawCampaign(Long userId, Long campaignId);
 
+    void addCampaignProblems(Long userId, Long campaignId, CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto);
+
+    void deleteCampaignProblems(Long userId, Long campaignId,
+        CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto);
 }

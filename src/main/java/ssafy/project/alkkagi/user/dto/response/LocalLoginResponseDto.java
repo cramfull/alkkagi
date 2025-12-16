@@ -12,7 +12,7 @@ public record LocalLoginResponseDto(
         String description,
         String nickname,
         String profileImage,
-        LocalDateTime createAt,
+        LocalDateTime createdAt,
         LocalDateTime modifiedAt
 ) {
     public static LocalLoginResponseDto from(User user) {
