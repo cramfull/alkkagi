@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.repository.ReviewMapper;
 import ssafy.project.alkkagi.review.service.ReviewService;
@@ -24,11 +25,10 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void createReview(Long userId, CreateReviewRequestDto dto) {
 
-        boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
-
-        if(!isParticipant) {
-            throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
-        }
+//        boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
+//        if(!isParticipant) {
+//            throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
+//        } -> 일단 대기
 
         Review response = Review.builder()
                 .userId(userId)
@@ -42,6 +42,19 @@ public class ReviewServiceImpl implements ReviewService {
                 .build();
 
         reviewMapper.createReview(response);
+    }
+
+    @Override
+    public void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto) {
+        Review review = reviewMapper.findById(reviewId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 리뷰입니다.", ErrorCode.BAD_REQUEST));
+
+        if(!review.getUserId().equals(userId)) {
+            throw new CustomException("본인의 리뷰만 수정할 수 있습니다.", ErrorCode.ACCESS_DENIED);
+        }
+
+        review.updateReview(updateReviewRequestDto.getContent(), updateReviewRequestDto.getCodeLine());
+        reviewMapper.updateReview(review);
     }
 
 }

@@ -6,13 +6,14 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.service.ReviewService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/reviews")
+@RequestMapping("/api/v1/reviews")
 public class ReviewController {
 
     private final ReviewService reviewService;
@@ -44,11 +45,12 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse updateReview(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @RequestBody Review review, // DTO 만들기
+            @RequestBody UpdateReviewRequestDto updateReviewRequestDto, // DTO 만들기
             @PathVariable("reviewId") Long reviewId
     ) {
-
-        return null;
+        Long userId = customUserDetails.getUserId();
+        reviewService.updateReview(userId, reviewId, updateReviewRequestDto);
+        return SuccessResponse.success("리뷰 수정 성공!", null);
     }
 
     @DeleteMapping("/{reviewId}")

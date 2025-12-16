@@ -31,4 +31,10 @@ public class Review {
     @Nullable
     private Long parentReviewId;
 
+    public void updateReview(String content, Long codeLine) {
+        this.content = content;
+        this.codeLine = codeLine;
+        this.modifiedAt = LocalDateTime.now();
+    }
+
 }

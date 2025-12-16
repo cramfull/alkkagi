@@ -21,4 +21,17 @@
         WHERE s.id = #{submissionId} AND cu.user_id = #{userId} AND cu.campaign_user_status = 'ACTIVE'
     </select>
 
+    <select id="findById" parameterType="Long" resultType="ssafy.project.alkkagi.review.entity.Review">
+        SELECT * FROM reviews WHERE id = #{id}
+    </select>
+
+    <update id="updateReview" parameterType="ssafy.project.alkkagi.review.entity.Review">
+        UPDATE reviews
+        SET
+        content = #{content},
+        code_line = #{codeLine},
+        modified_at = NOW()
+        WHERE id = #{id}
+    </update>
+
 </mapper>
