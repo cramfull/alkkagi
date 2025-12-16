@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.campaign.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -9,8 +10,18 @@ import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
-
 import java.util.List;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseStatus;
+import org.springframework.web.bind.annotation.RestController;
+import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
+import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestDto;
+
 
 @RestController
 @RequiredArgsConstructor
@@ -80,5 +91,23 @@ public class CampaignController {
         return SuccessResponse.success("캠페인 탈퇴 성공", null);
     }
 
+    @PostMapping("/{campaignId}/problems")
+    public SuccessResponse addCampaignProblems(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable Long campaignId,
+        @RequestBody @Valid CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto){
 
+        campaignService.addCampaignProblems(customUserDetails.getUserId(), campaignId, campaignProblemsCreateRequestDto);
+        return SuccessResponse.success("캠페인 문제 추가 성공", null);
+    }
+
+    @DeleteMapping("/{campaignId}/problems")
+    public SuccessResponse deleteCampaignProblems(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable Long campaignId,
+        @RequestBody CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto){
+        campaignService.deleteCampaignProblems(customUserDetails.getUserId(), campaignId,
+            campaignProblemDeleteRequestDto);
+        return SuccessResponse.success("캠페인 문제 삭제 성공", null);
+    }
 }

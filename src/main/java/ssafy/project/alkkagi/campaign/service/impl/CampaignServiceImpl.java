@@ -20,6 +20,14 @@ import ssafy.project.alkkagi.user.repository.UserMapper;
 import java.time.LocalDateTime;
 import java.util.List;
 
+import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
+import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestDto;
+
+import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
+
+import ssafy.project.alkkagi.user.entity.User;
+
+
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -32,6 +40,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final CampaignUserMapper campaignUserMapper;
     private final UserMapper userMapper;
     private final S3Service s3Service;
+    private final CampaignProblemMapper campaignProblemMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -120,5 +129,28 @@ public class CampaignServiceImpl implements CampaignService {
         campaignUserMapper.withdrawCampaign(userId, campaignId);
     }
 
+    @Override
+    public void addCampaignProblems(Long userId, Long campaignId,
+        CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
+        User user = userMapper.findById(userId).orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.",
+            ErrorCode.USER_NOT_FOUND));
+        if (!user.getUserRole().equals(UserRole.ADMIN)) {
+            throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
+        }
+        campaignProblemMapper.insertCampaignProblems(campaignId, campaignProblemsCreateRequestDto);
+    }
+
+    @Override
+    public void deleteCampaignProblems(Long userId, Long campaignId,
+        CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto) {
+
+        UserRole userRole = userMapper.findUserRoleById(userId);
+        log.info("userRole : {}", userRole.name());
+        if (!userRole.name().equals(UserRole.ADMIN.name())) {
+            throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
+        }
+
+        campaignProblemMapper.deleteCampaignProblems(campaignId, campaignProblemDeleteRequestDto);
+    }
 }
 
