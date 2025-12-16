@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.campaign.service;
 
+import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 
 import java.util.List;
@@ -7,4 +8,11 @@ import java.util.List;
 public interface CampaignService {
 
     List<Campaign> findAll();
+
+    void createCampaign(Long userId, Campaign campaign, MultipartFile file);
+
+    Campaign updateCampaign(Long userId, Long campaignId);
+
+    void deleteCampaign(Long userId, Long campaignId);
+
 }

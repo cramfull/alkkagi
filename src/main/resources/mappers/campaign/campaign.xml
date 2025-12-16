@@ -18,4 +18,18 @@
         FROM campaigns
     </select>
 
+    <insert id="createCampaign" parameterType="ssafy.project.alkkagi.campaign.entity.Campaign"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO campaigns
+            (title, description, thumbnail, capacity, start_date, end_date, created_at, modified_at)
+        VALUES
+            (#{title}, #{description}, #{thumbnail}, #{capacity}, #{startDate}, #{endDate}, now(), now())
+    </insert>
+
+    <update id="updateThumbnail">
+        UPDATE campaigns
+        SET thumbnail = #{thumbnail}
+        WHERE id = #{id}
+    </update>
+
 </mapper>
