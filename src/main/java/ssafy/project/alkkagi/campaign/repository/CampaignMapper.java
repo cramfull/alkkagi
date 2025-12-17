@@ -5,13 +5,14 @@ import org.apache.ibatis.annotations.Param;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 
 import java.util.List;
+import java.util.Optional;
 
 // C R U D
 @Mapper
 public interface CampaignMapper {
     List<Campaign> findAll(); // R
 
-    Campaign findById(Long campaignId);
+    Optional<Campaign> findById(Long campaignId);
 
     void createCampaign(Campaign campaign); // C
 

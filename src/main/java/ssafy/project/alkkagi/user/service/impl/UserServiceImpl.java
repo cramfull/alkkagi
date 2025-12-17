@@ -11,6 +11,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.alkkagi.commons.constant.Constant;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.commons.utils.S3Service;
@@ -29,9 +30,6 @@ import java.util.List;
 @RequiredArgsConstructor
 @Slf4j
 public class UserServiceImpl implements UserService {
-
-    private static final Long SEARCH_CONTENT_LIMIT = 20L;
-    public static final String DEFAULT_USER_IMAGE = "https://d3ud9ocg2cusae.cloudfront.net/files/8/0f3b175d-1d3f-4b70-8438-5466f154a0b6.png";
 
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
@@ -134,8 +132,6 @@ public class UserServiceImpl implements UserService {
             throw new CustomException("이미 존재하는 닉네임입니다.", ErrorCode.ALREADY_EXISTS_NICKNAME);
         }
 
-        // TODO : 닉네임 수정시, 화면에서도 중복 체크 버튼을 해줘야한다. 이 부분은 아직 말을 안한 거 같다. -> 에러로 처리하진 않겠다. 중복체크는 에러가 아니다.
-
         user.updateUserInfo(updateUserInfoRequestDto.getNickname(), updateUserInfoRequestDto.getDescription());
 
         return UpdateUserInfoResponseDto.from(user);
@@ -150,8 +146,6 @@ public class UserServiceImpl implements UserService {
         String newImageUrl = s3Service.uploadProfileImage(image, userId);
 
         user.updateProfileImage(newImageUrl);
-        // userRepository.save(user); -> 이 부분을 하지 않아도 된다. 배웠습니다..
-        //**이유:** `@Transactional` 안에서 Entity를 변경하면 트랜잭션 커밋 시 자동으로 UPDATE 쿼리가 날아갑니다.
 
         return UpdateUserProfileImageResponseDto.from(newImageUrl);
     }
@@ -162,8 +156,8 @@ public class UserServiceImpl implements UserService {
         User user = userMapper.findById(userId)
                 .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
 
-        user.updateProfileImage(DEFAULT_USER_IMAGE);
-        return UpdateUserProfileImageResponseDto.from(DEFAULT_USER_IMAGE);
+        user.updateProfileImage(Constant.DEFAULT_USER_IMAGE_URL);
+        return UpdateUserProfileImageResponseDto.from(Constant.DEFAULT_USER_IMAGE_URL);
     }
 
     @Override
@@ -174,11 +168,11 @@ public class UserServiceImpl implements UserService {
             throw new CustomException("빈값은 검색할 수 없습니다.", ErrorCode.SEARCH_EMPTY_CONTENT);
         }
 
-        if (content.length() > SEARCH_CONTENT_LIMIT) {
-            throw new CustomException(String.format("회원 검색 길이는 %d자 이상 검색할 수 없습니다.", SEARCH_CONTENT_LIMIT), ErrorCode.SEARCH_CONTENT_LENGTH_OVER);
+        if (content.length() > Constant.SEARCH_CONTENT_LIMIT) {
+            throw new CustomException(String.format("회원 검색 길이는 %d자 이상 검색할 수 없습니다.", Constant.SEARCH_CONTENT_LIMIT), ErrorCode.SEARCH_CONTENT_LENGTH_OVER);
         }
 
-        if (!content.matches("^[a-zA-Z0-9가-힣@._-]+$")) {
+        if (!content.matches(Constant.INVALID_SEARCH_CONTENT)) {
             throw new CustomException("검색어에 특수문자를 포함할 수 없습니다.", ErrorCode.INVALID_PARAMETER);
         }
 

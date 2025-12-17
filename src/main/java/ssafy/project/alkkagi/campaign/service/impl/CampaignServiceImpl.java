@@ -11,6 +11,7 @@ import ssafy.project.alkkagi.campaign.entity.CampaignUserStatus;
 import ssafy.project.alkkagi.campaign.repository.CampaignMapper;
 import ssafy.project.alkkagi.campaign.repository.CampaignUserMapper;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
+import ssafy.project.alkkagi.commons.constant.Constant;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.commons.utils.S3Service;
@@ -34,8 +35,6 @@ import ssafy.project.alkkagi.user.entity.User;
 @Transactional
 public class CampaignServiceImpl implements CampaignService {
 
-    public final static String DEFAULT_THUMBNAIL_IMAGE_URL = "https://d3ud9ocg2cusae.cloudfront.net/alkkagi/5/28779c64-0787-4a82-b6c1-c02ccf74586c.jpeg";
-
     private final CampaignMapper campaignMapper;
     private final CampaignUserMapper campaignUserMapper;
     private final UserMapper userMapper;
@@ -52,7 +51,7 @@ public class CampaignServiceImpl implements CampaignService {
     public void createCampaign(Long userId, Campaign campaign, MultipartFile file) {
         UserRole userRole = userMapper.findUserRoleById(userId);
 
-        if (!userRole.name().equals("ADMIN")) {
+        if (!userRole.name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("캠페인 생성은 어드민만 관리할 수 있습니다. 잘못된 접근입니다.", ErrorCode.UNAUTHORIZED);
         }
 
@@ -66,11 +65,12 @@ public class CampaignServiceImpl implements CampaignService {
 
         UserRole userRole = userMapper.findUserRoleById(userId);
 
-        if (!userRole.name().equals("ADMIN")) {
+        if (!userRole.name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("캠페인 생성은 어드민만 관리할 수 있습니다. 잘못된 접근입니다.", ErrorCode.UNAUTHORIZED);
         }
 
-        Campaign campaign = campaignMapper.findById(campaignId);
+        Campaign campaign = campaignMapper.findById(campaignId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
 
         String thumbnailUrl = s3Service.uploadProfileImage(file, userId);
         campaignMapper.updateThumbnail(campaignId, thumbnailUrl);
@@ -92,7 +92,7 @@ public class CampaignServiceImpl implements CampaignService {
 
         UserRole userRole = userMapper.findUserRoleById(userId);
 
-        if (!userRole.name().equals("ADMIN")) {
+        if (!userRole.name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("캠페인 생성은 어드민만 관리할 수 있습니다. 잘못된 접근입니다.", ErrorCode.UNAUTHORIZED);
         }
 
@@ -103,6 +103,17 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     public void joinCampaign(Long userId, Long campaignId) {
 
+        Campaign campaign = campaignMapper.findById(campaignId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
+
+        if(campaign.getStartDate().isBefore(LocalDateTime.now())) {
+            throw new CustomException("이미 시작된 캠페인은 참여할 수 없습니다.", ErrorCode.BAD_REQUEST);
+        }
+
+        if(campaign.getCapacity() >= Constant.LIMIT_CAMPAIGN_CAPACITY) {
+            throw new CustomException(String.format("캠페인의 정원은 %d명을 넘을 수 없습니다.", Constant.LIMIT_CAMPAIGN_CAPACITY), ErrorCode.BAD_REQUEST);
+        }
+
         if(campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
             throw new CustomException("이미 참여 중인 캠페인입니다.", ErrorCode.BAD_REQUEST);
         }
@@ -111,7 +122,7 @@ public class CampaignServiceImpl implements CampaignService {
                 .userId(userId)
                 .campaignId(campaignId)
                 .campaignUserStatus(CampaignUserStatus.ACTIVE)
-                .penaltyCount(0L)
+                .penaltyCount(Constant.DEFAULT_PENALTY_COUNT)
                 .createdAt(LocalDateTime.now())
                 .modifiedAt(LocalDateTime.now())
                 .build();
@@ -121,6 +132,9 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     public void withdrawCampaign(Long userId, Long campaignId) {
+
+        campaignMapper.findById(campaignId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
 
         if(!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
             throw new CustomException("캠페인에 참여중인 유저가 아닙니다.", ErrorCode.BAD_REQUEST);
@@ -134,7 +148,7 @@ public class CampaignServiceImpl implements CampaignService {
         CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
         User user = userMapper.findById(userId).orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.",
             ErrorCode.USER_NOT_FOUND));
-        if (!user.getUserRole().equals(UserRole.ADMIN)) {
+        if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
         }
         campaignProblemMapper.insertCampaignProblems(campaignId, campaignProblemsCreateRequestDto);
@@ -145,7 +159,6 @@ public class CampaignServiceImpl implements CampaignService {
         CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto) {
 
         UserRole userRole = userMapper.findUserRoleById(userId);
-        log.info("userRole : {}", userRole.name());
         if (!userRole.name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
         }
