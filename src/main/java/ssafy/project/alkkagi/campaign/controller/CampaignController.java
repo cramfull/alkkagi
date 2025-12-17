@@ -8,6 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 import java.util.List;
@@ -26,7 +27,7 @@ import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestD
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/campaigns")
-public class CampaignController {
+public class    CampaignController {
 
     private final CampaignService campaignService;
 
@@ -109,5 +110,20 @@ public class CampaignController {
         campaignService.deleteCampaignProblems(customUserDetails.getUserId(), campaignId,
             campaignProblemDeleteRequestDto);
         return SuccessResponse.success("캠페인 문제 삭제 성공", null);
+    }
+
+    @GetMapping("/{campaignId}/problems/lists")
+    public SuccessResponse getAllCampaignProblems(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable Long campaignId,
+        @RequestParam(value = "sortBy", defaultValue = "startDate") String sortBy,
+        @RequestParam(value = "sortDirection", required = false) String sortDirection,
+        @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+        @RequestParam(value = "offset", defaultValue = "0") Integer offset
+    ){
+        PageRequestDto pageRequestDto = PageRequestDto.builder().limit(limit).offset(offset)
+            .sortBy(sortBy).sortDirection(sortDirection).build();
+        return SuccessResponse
+            .success("켐페인 문제 리스트 조회 성공", campaignService.getAllCampaignProblems(customUserDetails.getUserId(), campaignId, pageRequestDto));
     }
 }

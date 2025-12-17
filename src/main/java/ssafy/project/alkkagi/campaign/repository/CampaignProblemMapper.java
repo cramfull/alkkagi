@@ -1,14 +1,20 @@
 package ssafy.project.alkkagi.campaign.repository;
 
+import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
 import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestDto;
+import ssafy.project.alkkagi.campaign.dto.response.CampaignProblemResponseDto;
+import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
 
 // C R U D
 @Mapper
 public interface CampaignProblemMapper {
 
+    long countCampaignProblems(Long campaignId);
+
+    List<CampaignProblemResponseDto> getAllCampaignProblems(Long campaignId, Integer limit, Integer offset, String sortBy, String sortDirection);
 
     void insertCampaignProblems(@Param("campaignId") Long campaignId, @Param("request")
     CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto);
