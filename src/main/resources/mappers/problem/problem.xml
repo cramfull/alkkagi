@@ -17,4 +17,16 @@
     where cp.id = #{campaignProblemId}
   </select>
 
+  <select id="searchProblems">
+    select p.id,
+           p.platform_type   as platformType,
+           p.problem_no      as problemNo,
+           p.title,
+           p.difficulty_type as difficultyType,
+           p.problem_link    as problemLink
+    from problems p
+    where p.platform_type = #{platformType}
+    and REPLACE(p.title, ' ', '') LIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+  </select>
+
 </mapper>

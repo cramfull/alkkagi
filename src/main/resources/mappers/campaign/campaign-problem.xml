@@ -11,6 +11,71 @@
         AND campaign_id = #{campaignId}
     </select>
 
+  <resultMap id="CampaignProblemResponseMap" type="ssafy.project.alkkagi.campaign.dto.response.CampaignProblemResponseDto">
+    <id column="cp_id" property="campaignProblemId"/>
+    <result column="participantCount" property="participantCount"/>
+    <result column="submissionCount" property="submissionCount"/>
+    <result column="solvedCount" property="solvedCount"/>
+    <result column="viewCount" property="viewCount"/>
+    <result column="startDate" property="startDate"/>
+    <result column="endDate" property="endDate"/>
+    <result column="campaignId" property="campaignId"/>
+
+    <association property="problem" javaType="ssafy.project.alkkagi.problem.entity.Problem">
+      <id column="p_id" property="id"/>
+      <result column="platformType" property="platformType"/>
+      <result column="problemNo" property="problemNo"/>
+      <result column="title" property="title"/>
+      <result column="difficultyType" property="difficultyType"/>
+      <result column="problemLink" property="problemLink"/>
+    </association>
+  </resultMap>
+
+  <select id="getAllCampaignProblems" resultMap="CampaignProblemResponseMap">
+    SELECT cp.id                AS cp_id,
+           cp.participant_count AS participantCount,
+           cp.submission_count  AS submissionCount,
+           cp.solved_count      AS solvedCount,
+           cp.view_count        AS viewCount,
+           cp.start_date        AS startDate,
+           cp.end_date          AS endDate,
+           cp.campaign_id       AS campaignId,
+           p.id                 AS p_id,
+           p.platform_type      AS platformType,
+           p.problem_no         AS problemNo,
+           p.title              AS title,
+           p.difficulty_type    AS difficultyType,
+           p.problem_link       AS problemLink
+    FROM campaigns_problems cp
+           JOIN problems p
+                ON cp.problem_id = p.id
+    WHERE cp.campaign_id = #{campaignId}
+
+    ORDER BY
+    <choose>
+      <when test="sortBy == 'participantCount'">cp.participant_count</when>
+      <when test="sortBy == 'submissionCount'">cp.submission_count</when>
+      <when test="sortBy == 'solvedCount'">cp.solved_count</when>
+      <when test="sortBy == 'viewCount'">cp.view_count</when>
+      <when test="sortBy == 'endDate'">cp.end_date</when>
+      <otherwise>cp.start_date</otherwise>
+    </choose>
+    <choose>
+      <when test="sortDirection.equalsIgnoreCase('DESC')">DESC</when>
+      <otherwise>ASC</otherwise>
+    </choose>
+
+    LIMIT #{limit} OFFSET #{offset}
+  </select>
+
+
+  <select id="countCampaignProblems" resultType="long">
+    SELECT count(*)
+    FROM campaigns_problems
+    WHERE campaign_id = #{campaignId}
+  </select>
+
+
     <insert id="insertCampaignProblems">
         INSERT INTO campaigns_problems
         (participant_count, submission_count, solved_count, view_count, start_date, end_date, campaign_id, problem_id)
