@@ -19,14 +19,13 @@ public class ReviewController {
     private final ReviewService reviewService;
 
     @GetMapping("/{submissionId}")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.OK)
     public SuccessResponse detailReviewInSubmission(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("submissionId") Long submissionId
     ) {
 
-        return null;
-
+        return SuccessResponse.success("리뷰 작성내역 조회를 성공했습니다.", null);
     }
 
     @PostMapping("")
@@ -59,8 +58,9 @@ public class ReviewController {
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("reviewId") Long reviewId
     ) {
-
-        return null;
+        Long userId = customUserDetails.getUserId();
+        reviewService.deleteReview(userId, reviewId);
+        return SuccessResponse.success("리뷰 삭제 성공!", null);
     }
 
     @PostMapping("/{reviewId}/likes")
@@ -69,8 +69,9 @@ public class ReviewController {
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("reviewId") Long reviewId
     ) {
-
-        return null;
+        Long userId = customUserDetails.getUserId();
+        boolean isLike = reviewService.likeReview(userId, reviewId);
+        return SuccessResponse.success("좋아요 기능 성공!", isLike);
     }
 
 

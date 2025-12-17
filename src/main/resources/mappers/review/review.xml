@@ -34,4 +34,42 @@
         WHERE id = #{id}
     </update>
 
+    <delete id="deleteReview" parameterType="Long">
+        DELETE
+        FROM reviews
+        WHERE id = #{id}
+    </delete>
+
+    <select id="existsReviewLikeUser" resultType="boolean">
+        SELECT COUNT(*)
+        FROM review_reactions
+        WHERE user_id = #{userId}
+        AND review_id = #{reviewId}
+    </select>
+
+    <insert id="insertReviewReaction" parameterType="Long">
+        INSERT INTO review_reactions (user_id, review_id)
+        VALUES (#{userId}, #{reviewId})
+    </insert>
+
+    <delete id="deleteReviewReaction" parameterType="Long">
+        DELETE
+        FROM review_reactions
+        WHERE user_id = #{userId} AND review_id = #{reviewId}
+    </delete>
+
+    <update id="increaseLikeCount">
+        UPDATE reviews
+        SET like_count = like_count + 1
+        WHERE id = #{reviewId}
+    </update>
+
+    <update id="decreaseLikeCount">
+        UPDATE reviews
+        SET like_count = like_count - 1
+        WHERE id = #{reviewId} AND like_count > 0
+    </update>
+
+
+
 </mapper>
