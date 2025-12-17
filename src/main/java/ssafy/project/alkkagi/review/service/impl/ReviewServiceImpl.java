@@ -28,6 +28,7 @@ public class ReviewServiceImpl implements ReviewService {
     private final UserMapper userMapper;
 
     @Override
+    @Transactional(readOnly = true)
     public List<Review> findReviewsInSubmission(Long submissionId) {
         List<Review> reviewList = reviewMapper.findAllReviewsInSubmission(submissionId);
 
