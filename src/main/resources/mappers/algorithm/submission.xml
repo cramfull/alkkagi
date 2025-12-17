@@ -20,5 +20,10 @@
         </foreach>
     </insert>
 
+    <select id="findById" resultType="ssafy.project.alkkagi.submission.entity.Submission">
+        SELECT *
+        FROM submissions
+        WHERE id = #{id}
+    </select>
 
 </mapper>

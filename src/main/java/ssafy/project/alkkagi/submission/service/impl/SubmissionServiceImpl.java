@@ -4,23 +4,22 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ssafy.project.alkkagi.campaign.repository.CampaignMapper;
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 import ssafy.project.alkkagi.commons.constant.Constant;
+import ssafy.project.alkkagi.commons.exception.CustomException;
+import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.commons.utils.S3Service;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
+import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
 import ssafy.project.alkkagi.submission.entity.Submission;
 import ssafy.project.alkkagi.submission.repository.AlgorithmMapper;
-import ssafy.project.alkkagi.submission.repository.SubmissionAlgorithmMapper;
 import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 
 import java.time.LocalDateTime;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 import java.util.stream.Collectors;
 
 @Service
@@ -30,8 +29,6 @@ import java.util.stream.Collectors;
 public class SubmissionServiceImpl implements SubmissionService {
 
     private final SubmissionMapper submissionMapper;
-    private final CampaignProblemMapper campaignProblemMapper;
-    private final UserMapper userMapper;
     private final S3Service s3Service;
     private final AlgorithmMapper algorithmMapper;
 
@@ -74,5 +71,17 @@ public class SubmissionServiceImpl implements SubmissionService {
         }
 
     }
+
+    @Override
+    public SubmissionDetailResponseDto getDetailSubmissionInfo(Long submissionId) {
+        Submission submission = submissionMapper.findById(submissionId)
+                .orElseThrow(() -> new CustomException("존재하는 제출이 없습니다.", ErrorCode.BAD_REQUEST));
+
+        List<Algorithm> usedAlgorithmList = algorithmMapper.findAllBySubmissionId(submissionId);
+
+        return SubmissionDetailResponseDto.from(submission, usedAlgorithmList);
+    }
+
+
 
 }

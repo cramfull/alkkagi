@@ -6,6 +6,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
+import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.entity.Submission;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
@@ -32,11 +33,10 @@ public class SubmissionController {
     @GetMapping("/{submissionId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getDetailCodeSubmission(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("submissionId") Long submissionId
     ) {
-        Long userId = customUserDetails.getUserId();
-        return SuccessResponse.success("코드 제출 정보 상세 조회 성공", null);
+        SubmissionDetailResponseDto submissionDetailResponseDto = submissionService.getDetailSubmissionInfo(submissionId);
+        return SuccessResponse.success("코드 제출 정보 상세 조회 성공", submissionDetailResponseDto);
     }
 
     @GetMapping("/me")
