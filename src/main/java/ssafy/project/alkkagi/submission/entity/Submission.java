@@ -24,7 +24,8 @@ public class Submission {
 
     private Boolean isSuccess;
 
-    private Long viewCount;
+    @Builder.Default
+    private Long viewCount = 0L;
 
     private LocalDateTime createdAt;
 

@@ -17,4 +17,11 @@
     </foreach>
   </select>
 
+    <select id="findAllBySubmissionId" parameterType="Long" resultType="ssafy.project.alkkagi.submission.entity.Algorithm">
+        SELECT a.*
+        FROM algorithms a
+        JOIN submissions_algorithms sa ON a.id = sa.algorithm_id
+        WHERE sa.submission_id = #{submissionId}
+    </select>
+
 </mapper>

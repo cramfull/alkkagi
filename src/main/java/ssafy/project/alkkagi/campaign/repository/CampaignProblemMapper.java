@@ -21,4 +21,6 @@ public interface CampaignProblemMapper {
 
     void deleteCampaignProblems(@Param("campaignId") Long campaignId, @Param("request")
     CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto);
+
+    boolean existsProblemInCampaign(@Param("campaignId") Long campaignId, @Param("campaignProblemId") Long campaignProblemId);
 }

@@ -10,4 +10,6 @@ import ssafy.project.alkkagi.submission.entity.Algorithm;
 public interface AlgorithmMapper {
 
     List<Algorithm> getAlgorithm(@Param("names")List<String> names);
+
+    List<Algorithm> findAllBySubmissionId(Long submissionId);
 }
