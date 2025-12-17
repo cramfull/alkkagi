@@ -7,7 +7,6 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
-import ssafy.project.alkkagi.submission.entity.Submission;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
