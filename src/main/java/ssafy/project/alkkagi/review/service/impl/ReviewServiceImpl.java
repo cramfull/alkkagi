@@ -15,6 +15,8 @@ import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 
 import java.time.LocalDateTime;
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -26,17 +28,20 @@ public class ReviewServiceImpl implements ReviewService {
     private final UserMapper userMapper;
 
     @Override
-    public void findReviewsInSubmission(Long submissionId) {
+    public List<Review> findReviewsInSubmission(Long submissionId) {
+        List<Review> reviewList = reviewMapper.findAllReviewsInSubmission(submissionId);
 
+        return reviewList.stream()
+                .collect(Collectors.toUnmodifiableList()); // 방어적 복사? 인건가이거?
     }
 
     @Override
     public void createReview(Long userId, CreateReviewRequestDto dto) {
 
-//        boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
-//        if(!isParticipant) {
-//            throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
-//        } -> 일단 대기
+        boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
+        if(!isParticipant) {
+            throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
+        }
 
         Review response = Review.builder()
                 .userId(userId)

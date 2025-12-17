@@ -2,10 +2,13 @@ package ssafy.project.alkkagi.review.service;
 
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.entity.Review;
+
+import java.util.List;
 
 public interface ReviewService {
 
-    void findReviewsInSubmission(Long submissionId);
+    List<Review> findReviewsInSubmission(Long submissionId);
 
     void createReview(Long userId, CreateReviewRequestDto dto);
 

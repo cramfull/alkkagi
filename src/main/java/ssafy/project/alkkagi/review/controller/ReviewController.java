@@ -11,6 +11,8 @@ import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.service.ReviewService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/reviews")
@@ -24,8 +26,8 @@ public class ReviewController {
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("submissionId") Long submissionId
     ) {
-
-        return SuccessResponse.success("리뷰 작성내역 조회를 성공했습니다.", null);
+        List<Review> reviewList = reviewService.findReviewsInSubmission(submissionId);
+        return SuccessResponse.success("리뷰 작성내역 조회를 성공했습니다.", reviewList);
     }
 
     @PostMapping("")

@@ -3,6 +3,14 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="ssafy.project.alkkagi.review.repository.ReviewMapper">
+    
+    <select id="findAllReviewsInSubmission" parameterType="Long" resultType="ssafy.project.alkkagi.review.entity.Review">
+        SELECT * FROM reviews
+        WHERE submission_id = #{submissionId}
+        ORDER BY
+            COALESCE(parent_review_id, id) ASC,
+            created_at ASC
+    </select>
 
     <insert id="createReview" parameterType="ssafy.project.alkkagi.review.entity.Review"
             useGeneratedKeys="true" keyProperty="id">
@@ -15,8 +23,8 @@
 
     <select id="canUserReview" resultType="boolean">
         SELECT COUNT(*)
-        FROM campaign_users cu
-        INNER JOIN campaign_problems cp ON cu.campaign_id = cp.campaign_id
+        FROM campaigns_users cu
+        INNER JOIN campaigns_problems cp ON cu.campaign_id = cp.campaign_id
         INNER JOIN submissions s ON cp.id = s.campaign_problem_id
         WHERE s.id = #{submissionId} AND cu.user_id = #{userId} AND cu.campaign_user_status = 'ACTIVE'
     </select>
