@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.alkkagi.campaign.dto.response.CampaignProblemResponseDto;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.entity.CampaignUser;
 import ssafy.project.alkkagi.campaign.entity.CampaignUserStatus;
@@ -12,6 +13,10 @@ import ssafy.project.alkkagi.campaign.repository.CampaignMapper;
 import ssafy.project.alkkagi.campaign.repository.CampaignUserMapper;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
 import ssafy.project.alkkagi.commons.constant.Constant;
+import ssafy.project.alkkagi.commons.dto.PageInfo;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.commons.dto.PageResponseDto;
+import ssafy.project.alkkagi.commons.dto.SortInfo;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.commons.utils.S3Service;
@@ -34,6 +39,8 @@ import ssafy.project.alkkagi.user.entity.User;
 @RequiredArgsConstructor
 @Transactional
 public class CampaignServiceImpl implements CampaignService {
+
+    public final static String DEFAULT_THUMBNAIL_IMAGE_URL = "https://d3ud9ocg2cusae.cloudfront.net/alkkagi/5/28779c64-0787-4a82-b6c1-c02ccf74586c.jpeg";
 
     private final CampaignMapper campaignMapper;
     private final CampaignUserMapper campaignUserMapper;
@@ -159,11 +166,34 @@ public class CampaignServiceImpl implements CampaignService {
         CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto) {
 
         UserRole userRole = userMapper.findUserRoleById(userId);
+        log.info("userRole : {}", userRole.name());
         if (!userRole.name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
         }
 
         campaignProblemMapper.deleteCampaignProblems(campaignId, campaignProblemDeleteRequestDto);
+    }
+
+    @Override
+    public PageResponseDto<CampaignProblemResponseDto> getAllCampaignProblems(Long userId,
+        Long campaignId,
+        PageRequestDto pageRequestDto) {
+        // user 검증
+        userMapper.findById(userId)
+            .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
+        // 캠페인 문제 리스트 조회
+        List<CampaignProblemResponseDto> campaignProblemResponseDtoList = campaignProblemMapper.getAllCampaignProblems(
+            campaignId,
+            pageRequestDto.getLimit(), pageRequestDto.getOffset(),
+            pageRequestDto.getSortBy(), pageRequestDto.getSortDirection());
+        // 페이지 계산용 총 개수 조회
+        long totalCount = campaignProblemMapper.countCampaignProblems(campaignId);
+
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
+        return PageResponseDto.of(campaignProblemResponseDtoList, pageInfo, sortInfo);
     }
 }
 
