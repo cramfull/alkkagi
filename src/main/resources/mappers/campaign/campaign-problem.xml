@@ -1,25 +1,33 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
-  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 
 <mapper namespace="ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper">
-  <insert id="insertCampaignProblems">
-    INSERT INTO campaigns_problems
-    (participant_count, submission_count, solved_count, view_count, start_date, end_date, campaign_id, problem_id)
-    VALUES
-        <foreach collection="request.problems" item="dto" separator=",">
-          (0, 0, 0, 0, #{dto.startDate}, #{dto.endDate}, #{campaignId}, #{dto.problemId})
-        </foreach>
-  </insert>
 
-  <delete id="deleteCampaignProblems">
-    DELETE FROM campaigns_problems
-    WHERE
-        campaign_id = #{campaignId}
-    AND problem_id IN (
-        <foreach collection="request.campaignProblemIds" item="problemId" separator=",">
-          #{problemId}
+    <select id="existsProblemInCampaign" resultType="boolean">
+        SELECT COUNT(*)
+        FROM campaign_problems
+        WHERE id = #{campaignProblemId}
+        AND campaign_id = #{campaignId}
+    </select>
+
+    <insert id="insertCampaignProblems">
+        INSERT INTO campaigns_problems
+        (participant_count, submission_count, solved_count, view_count, start_date, end_date, campaign_id, problem_id)
+        VALUES
+        <foreach collection="request.problems" item="dto" separator=",">
+            (0, 0, 0, 0, #{dto.startDate}, #{dto.endDate}, #{campaignId}, #{dto.problemId})
         </foreach>
-      )
-  </delete>
+    </insert>
+
+    <delete id="deleteCampaignProblems">
+        DELETE FROM campaigns_problems
+        WHERE
+        campaign_id = #{campaignId}
+        AND problem_id IN (
+        <foreach collection="request.campaignProblemIds" item="problemId" separator=",">
+            #{problemId}
+        </foreach>
+        )
+    </delete>
 </mapper>

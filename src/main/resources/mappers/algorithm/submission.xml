@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.submission.repository.SubmissionMapper">
+
+    <insert id="createSubmission" parameterType="ssafy.project.alkkagi.submission.entity.Submission"
+        useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO submissions
+        (language, code, exec_time, memory, strategy, is_success, view_count, created_at, modified_at, user_id, campaign_problem_id)
+    VALUES
+        (#{language}, #{code}, #{execTime}, #{memory}, #{strategy}, #{isSuccess}, #{viewCount}, #{createdAt}, #{modifiedAt}, #{userId}, #{campaignProblemId})
+    </insert>
+
+    <insert id="insertSubmissionAlgorithms">
+        INSERT INTO submissions_algorithms (submission_id, algorithm_id)
+        VALUES
+        <foreach collection="algorithmIds" item="algoId" separator=",">
+            (#{submissionId}, #{algoId})
+        </foreach>
+    </insert>
+
+
+</mapper>
