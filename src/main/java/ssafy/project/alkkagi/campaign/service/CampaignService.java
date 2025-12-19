@@ -26,7 +26,9 @@ public interface CampaignService {
     void addCampaignProblems(Long userId, Long campaignId, CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto);
 
     void deleteCampaignProblems(Long userId, Long campaignId,
-        CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto);
+        Long problemId);
 
     PageResponseDto<CampaignProblemResponseDto> getAllCampaignProblems(Long userId, Long campaignId, PageRequestDto pageRequestDto);
+
+    Campaign getDetailCampaignInfo(Long campaignId);
 }

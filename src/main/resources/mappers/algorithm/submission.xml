@@ -5,11 +5,13 @@
 <mapper namespace="ssafy.project.alkkagi.submission.repository.SubmissionMapper">
 
     <insert id="createSubmission" parameterType="ssafy.project.alkkagi.submission.entity.Submission"
-        useGeneratedKeys="true" keyProperty="id">
-    INSERT INTO submissions
-        (language, code, exec_time, memory, strategy, is_success, view_count, created_at, modified_at, user_id, campaign_problem_id)
-    VALUES
-        (#{language}, #{code}, #{execTime}, #{memory}, #{strategy}, #{isSuccess}, #{viewCount}, #{createdAt}, #{modifiedAt}, #{userId}, #{campaignProblemId})
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO submissions
+        (language, code, exec_time, memory, strategy, is_success, view_count, created_at, modified_at, user_id,
+        campaign_problem_id)
+        VALUES
+        (#{language}, #{code}, #{execTime}, #{memory}, #{strategy}, #{isSuccess}, #{viewCount}, #{createdAt},
+        #{modifiedAt}, #{userId}, #{campaignProblemId})
     </insert>
 
     <insert id="insertSubmissionAlgorithms">
@@ -26,4 +28,63 @@
         WHERE id = #{id}
     </select>
 
+    <resultMap id="MySubmissionResultMap" type="ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto">
+        <id property="submissionId" column="id" />
+        <result property="isSuccess"    column="is_success" />
+        <result property="createdAt"    column="created_at" />
+        <result property="problemTitle" column="title" />
+        <result property="problemLevel" column="level" />
+        <result property="platform"     column="platform" />
+        <result property="algorithmString" column="algo_names" />
+    </resultMap>
+
+    <sql id="searchCriteria">
+        <where>
+            s.user_id = #{userId}
+        </where>
+    </sql>
+
+    <select id="findAllByMe"
+            parameterType="ssafy.project.alkkagi.submission.dto.request.SubmissionSearchCondition"
+            resultMap="MySubmissionResultMap">
+
+        SELECT
+        s.id,
+        s.is_success,
+        s.created_at,
+        p.title,
+        p.difficulty_type as level,
+        p.platform_type as platform,
+        GROUP_CONCAT(DISTINCT a.name ORDER BY a.name ASC SEPARATOR ',') as algo_names
+        FROM submissions s
+        INNER JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+        INNER JOIN problems p ON cp.problem_id = p.id
+        LEFT JOIN submissions_algorithms sa ON s.id = sa.submission_id
+        LEFT JOIN algorithms a ON sa.algorithm_id = a.id
+
+        <include refid="searchCriteria"/>
+
+        GROUP BY s.id
+
+        ORDER BY
+        <choose>
+            <when test="sortBy == 'level'">p.difficulty_type</when>
+            <otherwise>s.created_at</otherwise>
+        </choose>
+        <if test="sortDirection == 'asc'">ASC</if>
+        <if test="sortDirection == 'desc'">DESC</if>
+
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="countAllByMe"
+            parameterType="ssafy.project.alkkagi.submission.dto.request.SubmissionSearchCondition"
+            resultType="long">
+        SELECT COUNT(DISTINCT s.id)
+        FROM submissions s
+        INNER JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+        INNER JOIN problems p ON cp.problem_id = p.id
+
+        <include refid="searchCriteria"/>
+    </select>
 </mapper>

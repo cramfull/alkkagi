@@ -19,4 +19,5 @@ public interface CampaignMapper {
     void deleteCampaign(Long campaignId); // D
 
     void updateThumbnail(@Param("id") Long id, @Param("thumbnail") String thumbnail);
+
 }
