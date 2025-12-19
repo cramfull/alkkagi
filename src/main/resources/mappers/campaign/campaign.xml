@@ -16,6 +16,7 @@
             created_at AS createdAt,
             modified_at AS modifiedAt
         FROM campaigns
+        ORDER BY createdAt DESC
     </select>
 
     <insert id="createCampaign" parameterType="ssafy.project.alkkagi.campaign.entity.Campaign"
@@ -43,5 +44,5 @@
         FROM campaigns
         WHERE id = #{id}
     </delete>
-
+    
 </mapper>

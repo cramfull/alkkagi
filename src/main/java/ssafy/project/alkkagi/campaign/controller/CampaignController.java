@@ -11,7 +11,9 @@ import ssafy.project.alkkagi.campaign.service.CampaignService;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
+
 import java.util.List;
+
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -27,7 +29,7 @@ import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestD
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/v1/campaigns")
-public class    CampaignController {
+public class CampaignController {
 
     private final CampaignService campaignService;
 
@@ -93,37 +95,51 @@ public class    CampaignController {
     }
 
     @PostMapping("/{campaignId}/problems")
+    @ResponseStatus(HttpStatus.CREATED)
     public SuccessResponse addCampaignProblems(
-        @AuthenticationPrincipal CustomUserDetails customUserDetails,
-        @PathVariable Long campaignId,
-        @RequestBody @Valid CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto){
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long campaignId,
+            @RequestBody @Valid CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
 
         campaignService.addCampaignProblems(customUserDetails.getUserId(), campaignId, campaignProblemsCreateRequestDto);
         return SuccessResponse.success("캠페인 문제 추가 성공", null);
     }
 
-    @DeleteMapping("/{campaignId}/problems")
+    @DeleteMapping("/{campaignId}/problems/{problemId}")
+    @ResponseStatus(HttpStatus.OK)
     public SuccessResponse deleteCampaignProblems(
-        @AuthenticationPrincipal CustomUserDetails customUserDetails,
-        @PathVariable Long campaignId,
-        @RequestBody CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto){
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long campaignId,
+            @PathVariable Long problemId) {
         campaignService.deleteCampaignProblems(customUserDetails.getUserId(), campaignId,
-            campaignProblemDeleteRequestDto);
+                problemId);
         return SuccessResponse.success("캠페인 문제 삭제 성공", null);
     }
 
     @GetMapping("/{campaignId}/problems/lists")
+    @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getAllCampaignProblems(
-        @AuthenticationPrincipal CustomUserDetails customUserDetails,
-        @PathVariable Long campaignId,
-        @RequestParam(value = "sortBy", defaultValue = "startDate") String sortBy,
-        @RequestParam(value = "sortDirection", required = false) String sortDirection,
-        @RequestParam(value = "limit", defaultValue = "10") Integer limit,
-        @RequestParam(value = "offset", defaultValue = "0") Integer offset
-    ){
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable Long campaignId,
+            @RequestParam(value = "sortBy", defaultValue = "startDate") String sortBy,
+            @RequestParam(value = "sortDirection", defaultValue = "ASC") String sortDirection,
+            @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+            @RequestParam(value = "offset", defaultValue = "0") Integer offset
+    ) {
         PageRequestDto pageRequestDto = PageRequestDto.builder().limit(limit).offset(offset)
-            .sortBy(sortBy).sortDirection(sortDirection).build();
+                .sortBy(sortBy).sortDirection(sortDirection).build();
         return SuccessResponse
-            .success("켐페인 문제 리스트 조회 성공", campaignService.getAllCampaignProblems(customUserDetails.getUserId(), campaignId, pageRequestDto));
+                .success("켐페인 문제 리스트 조회 성공", campaignService.getAllCampaignProblems(customUserDetails.getUserId(), campaignId, pageRequestDto));
     }
+
+    @GetMapping("/{campaignId}")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getCampaignDetail(
+            @PathVariable("campaignId") Long campaignId
+    ) {
+        Campaign campaign = campaignService.getDetailCampaignInfo(campaignId);
+        return SuccessResponse.success("캠페인 조회 성공", campaign);
+    }
+
+
 }

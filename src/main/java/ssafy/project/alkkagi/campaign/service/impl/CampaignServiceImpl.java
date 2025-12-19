@@ -40,8 +40,6 @@ import ssafy.project.alkkagi.user.entity.User;
 @Transactional
 public class CampaignServiceImpl implements CampaignService {
 
-    public final static String DEFAULT_THUMBNAIL_IMAGE_URL = "https://d3ud9ocg2cusae.cloudfront.net/alkkagi/5/28779c64-0787-4a82-b6c1-c02ccf74586c.jpeg";
-
     private final CampaignMapper campaignMapper;
     private final CampaignUserMapper campaignUserMapper;
     private final UserMapper userMapper;
@@ -162,8 +160,7 @@ public class CampaignServiceImpl implements CampaignService {
     }
 
     @Override
-    public void deleteCampaignProblems(Long userId, Long campaignId,
-        CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto) {
+    public void deleteCampaignProblems(Long userId, Long campaignId, Long problemId) {
 
         UserRole userRole = userMapper.findUserRoleById(userId);
         log.info("userRole : {}", userRole.name());
@@ -171,7 +168,7 @@ public class CampaignServiceImpl implements CampaignService {
             throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
         }
 
-        campaignProblemMapper.deleteCampaignProblems(campaignId, campaignProblemDeleteRequestDto);
+        campaignProblemMapper.deleteCampaignProblems(campaignId, problemId);
     }
 
     @Override
@@ -195,5 +192,13 @@ public class CampaignServiceImpl implements CampaignService {
             pageRequestDto.getSortDirection());
         return PageResponseDto.of(campaignProblemResponseDtoList, pageInfo, sortInfo);
     }
+
+    @Override
+    public Campaign getDetailCampaignInfo(Long campaignId) {
+        return campaignMapper.findById(campaignId)
+                .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
+    }
+
+
 }
 

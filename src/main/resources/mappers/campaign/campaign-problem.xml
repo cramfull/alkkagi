@@ -89,10 +89,7 @@
         DELETE FROM campaigns_problems
         WHERE
         campaign_id = #{campaignId}
-        AND problem_id IN (
-        <foreach collection="request.campaignProblemIds" item="problemId" separator=",">
-            #{problemId}
-        </foreach>
-        )
+        AND problem_id = #{problemId}
     </delete>
+
 </mapper>

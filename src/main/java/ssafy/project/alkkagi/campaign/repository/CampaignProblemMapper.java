@@ -19,8 +19,7 @@ public interface CampaignProblemMapper {
     void insertCampaignProblems(@Param("campaignId") Long campaignId, @Param("request")
     CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto);
 
-    void deleteCampaignProblems(@Param("campaignId") Long campaignId, @Param("request")
-    CampaignProblemDeleteRequestDto campaignProblemDeleteRequestDto);
+    void deleteCampaignProblems(@Param("campaignId") Long campaignId, @Param("problemId") Long problemId);
 
     boolean existsProblemInCampaign(@Param("campaignId") Long campaignId, @Param("campaignProblemId") Long campaignProblemId);
 }
