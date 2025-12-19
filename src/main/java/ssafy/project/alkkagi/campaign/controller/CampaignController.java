@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.alkkagi.campaign.dto.response.CampaignDetailResponseDto;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
@@ -135,10 +136,12 @@ public class CampaignController {
     @GetMapping("/{campaignId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getCampaignDetail(
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("campaignId") Long campaignId
     ) {
-        Campaign campaign = campaignService.getDetailCampaignInfo(campaignId);
-        return SuccessResponse.success("캠페인 조회 성공", campaign);
+        Long userId = customUserDetails.getUserId();
+        CampaignDetailResponseDto campaignDetailResponseDto = campaignService.getDetailCampaignInfo(campaignId, userId);
+        return SuccessResponse.success("캠페인 조회 성공", campaignDetailResponseDto);
     }
 
 

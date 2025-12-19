@@ -1,6 +1,7 @@
 package ssafy.project.alkkagi.campaign.service;
 
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.alkkagi.campaign.dto.response.CampaignDetailResponseDto;
 import ssafy.project.alkkagi.campaign.dto.response.CampaignProblemResponseDto;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
@@ -30,5 +31,5 @@ public interface CampaignService {
 
     PageResponseDto<CampaignProblemResponseDto> getAllCampaignProblems(Long userId, Long campaignId, PageRequestDto pageRequestDto);
 
-    Campaign getDetailCampaignInfo(Long campaignId);
+    CampaignDetailResponseDto getDetailCampaignInfo(Long campaignId, Long userId);
 }
