@@ -87,4 +87,28 @@
 
         <include refid="searchCriteria"/>
     </select>
+
+    <select id="findAllLatestByCampaignProblemId" resultType="ssafy.project.alkkagi.submission.entity.Submission">
+        SELECT
+            id,
+            language,
+            code,
+            exec_time,
+            memory,
+            strategy,
+            is_success,
+            view_count,
+            created_at,
+            modified_at,
+            user_id,
+            campaign_problem_id
+        FROM submissions
+        WHERE campaign_problem_id = #{campaignProblemId}
+          AND id IN (
+        -- 해당 문제(cpId)에 대해 유저별로 가장 최근(MAX id) 제출만 골라냄
+            SELECT MAX(id)
+            FROM submissions
+            WHERE campaign_problem_id = #{campaignProblemId}
+            GROUP BY user_id)
+    </select>
 </mapper>
