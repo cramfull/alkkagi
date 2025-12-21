@@ -33,4 +33,7 @@ public interface SubmissionMapper {
 
     List<Submission> findAllLatestByCampaignProblemId(Long campaignId);
 
+    long findSubmissionIdByUserIdAndCampaignProblemId(Long userId, Long campaignProblemId);
+
+    boolean existsCampaignProblem(@Param("campaignProblemId") Long campaignProblemId);
 }

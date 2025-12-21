@@ -110,5 +110,10 @@
             FROM submissions
             WHERE campaign_problem_id = #{campaignProblemId}
             GROUP BY user_id)
+    <select id="findSubmissionIdByUserIdAndCampaignProblemId" resultType="long">
+        SELECT s.id
+        FROM submissions s
+        WHERE s.user_id = #{userId}
+        AND s.campaign_problem_id = #{campaignProblemId}
     </select>
 </mapper>

@@ -103,4 +103,11 @@
     SET is_matched = TRUE
     WHERE id = #{id}
   </update>
+
+  <select id="existsCampaignProblem" resultType="boolean">
+    SELECT COUNT(*)
+    FROM campaign_problems
+    WHERE id = #{campaignProblemId}
+  </select>
+
 </mapper>

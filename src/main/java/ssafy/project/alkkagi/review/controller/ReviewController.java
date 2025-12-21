@@ -7,6 +7,7 @@ import org.springframework.web.bind.annotation.*;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.service.ReviewService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
@@ -76,5 +77,14 @@ public class ReviewController {
         return SuccessResponse.success("좋아요 기능 성공!", isLike);
     }
 
+    @GetMapping("/{campaignProblemId}/matches")
+    public SuccessResponse getReviewMatches(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable Long campaignProblemId
+    ){
+        ReviewMatchResponseDto reviewMatchResponseDto = reviewService.getReviewMatches(
+            customUserDetails.getUserId(), campaignProblemId);
+        return SuccessResponse.success("리뷰 매칭 정보 조회 성공!", reviewMatchResponseDto);
+    }
 
 }
