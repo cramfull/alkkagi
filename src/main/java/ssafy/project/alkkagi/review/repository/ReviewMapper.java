@@ -6,6 +6,7 @@ import ssafy.project.alkkagi.review.entity.Review;
 
 import java.util.List;
 import java.util.Optional;
+import ssafy.project.alkkagi.submission.entity.ReviewMatch;
 
 // C R U D
 @Mapper

@@ -28,4 +28,6 @@ public class CampaignProblem {
 
     private Long problemId;
 
+    @Builder.Default
+    private Boolean isMatched = Boolean.FALSE;
 }

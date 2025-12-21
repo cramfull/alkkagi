@@ -30,4 +30,7 @@ public interface SubmissionMapper {
     long countAllByMe(
             @Param("userId") Long userId
     );
+
+    List<Submission> findAllLatestByCampaignProblemId(Long campaignId);
+
 }
