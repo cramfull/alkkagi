@@ -78,7 +78,7 @@ public class CampaignController {
     public SuccessResponse joinCampaign(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("campaignId") Long campaignId) {
-
+        System.out.println("캠페인 참여 요청");
         Long userId = customUserDetails.getUserId();
         campaignService.joinCampaign(userId, campaignId);
         return SuccessResponse.success("캠페인 참여 성공", null);

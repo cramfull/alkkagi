@@ -199,7 +199,7 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = campaignMapper.findById(campaignId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
 
-        Boolean isParticipated = campaignUserMapper.existsByUserIdAndCampaignId(campaignId, userId);
+        Boolean isParticipated = campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId);
 
         return CampaignDetailResponseDto.from(
                 campaign,
