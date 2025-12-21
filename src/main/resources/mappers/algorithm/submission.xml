@@ -28,64 +28,116 @@
         WHERE id = #{id}
     </select>
 
-    <resultMap id="MySubmissionResultMap" type="ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto">
-        <id property="submissionId" column="id" />
-        <result property="isSuccess"    column="is_success" />
-        <result property="createdAt"    column="created_at" />
-        <result property="problemTitle" column="title" />
-        <result property="problemLevel" column="level" />
-        <result property="platform"     column="platform" />
-        <result property="algorithmString" column="algo_names" />
+    <resultMap id="MySubmissionMap" type="ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto">
+
+        <association property="submission" javaType="ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto">
+            <id column="submission_id" property="submissionId"/>
+            <result column="campaign_problem_id" property="programProblemId"/>
+            <result column="user_id" property="userId"/>
+            <result column="language" property="language"/>
+            <result column="code" property="code"/>
+            <result column="strategy" property="strategy"/>
+            <result column="exec_time" property="execTime"/>
+            <result column="memory" property="memory"/>
+            <result column="is_success" property="isSuccess"/>
+            <result column="view_count" property="viewCount"/>
+            <result column="created_at" property="createAt"/>
+            <result column="modified_at" property="modifiedAt"/>
+
+            <collection property="algorithmList" column="submission_id"
+              select="selectAlgorithmsBySubmissionId" />
+        </association>
+
+        <association property="problem" javaType="ssafy.project.alkkagi.problem.entity.Problem">
+            <id column="problem_id" property="id"/>
+            <result column="problem_title" property="title"/>
+            <result column="problem_no" property="problemNo"/>
+            <result column="platform_type" property="platformType"/>
+            <result column="difficulty_type" property="difficultyType"/>
+            <result column="problem_link" property="problemLink"/>
+        </association>
+
+        <association property="campaign" javaType="ssafy.project.alkkagi.campaign.entity.Campaign">
+            <id column="campaign_id" property="id"/>
+            <result column="campaign_title" property="title"/>
+            <result column="thumbnail" property="thumbnail"/>
+            <result column="capacity" property="capacity"/>
+            <result column="start_date" property="startDate"/>
+            <result column="end_date" property="endDate"/>
+        </association>
     </resultMap>
 
-    <sql id="searchCriteria">
-        <where>
-            s.user_id = #{userId}
-        </where>
-    </sql>
 
-    <select id="findAllByMe"
-            parameterType="ssafy.project.alkkagi.submission.dto.request.SubmissionSearchCondition"
-            resultMap="MySubmissionResultMap">
-
+    <select id="selectMySubmissions" resultMap="MySubmissionMap">
         SELECT
-        s.id,
+        /* Submission 정보 */
+        s.id AS submission_id,
+        s.campaign_problem_id,
+        s.user_id,
+        s.language,
+        s.code,
+        s.strategy,
+        s.exec_time,
+        s.memory,
         s.is_success,
+        s.view_count,
         s.created_at,
-        p.title,
-        p.difficulty_type as level,
-        p.platform_type as platform,
-        GROUP_CONCAT(DISTINCT a.name ORDER BY a.name ASC SEPARATOR ',') as algo_names
+        s.modified_at,
+
+        /* Problem 정보 */
+        p.id AS problem_id,
+        p.title AS problem_title,
+        p.problem_no,
+        p.platform_type,
+        p.difficulty_type,
+        p.problem_link,
+
+        /* Campaign 정보 */
+        c.id AS campaign_id,
+        c.title AS campaign_title,
+        c.thumbnail,
+        c.capacity,
+        c.start_date,
+        c.end_date
+
         FROM submissions s
-        INNER JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
-        INNER JOIN problems p ON cp.problem_id = p.id
-        LEFT JOIN submissions_algorithms sa ON s.id = sa.submission_id
-        LEFT JOIN algorithms a ON sa.algorithm_id = a.id
-
-        <include refid="searchCriteria"/>
-
-        GROUP BY s.id
+        JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+        JOIN problems p ON cp.problem_id = p.id
+        JOIN campaigns c ON cp.campaign_id = c.id
+        WHERE s.user_id = #{userId}
 
         ORDER BY
         <choose>
-            <when test="sortBy == 'level'">p.difficulty_type</when>
-            <otherwise>s.created_at</otherwise>
-        </choose>
-        <if test="sortDirection == 'asc'">ASC</if>
-        <if test="sortDirection == 'desc'">DESC</if>
+            <when test="pageDto.sortBy == 'viewCount'"> s.view_count </when>
+            <otherwise> s.created_at </otherwise> </choose>
 
-        LIMIT #{limit} OFFSET #{offset}
+        <choose>
+            <when test="pageDto.sortDirection != null and pageDto.sortDirection.equalsIgnoreCase('asc')">
+                ASC
+            </when>
+            <otherwise>
+                DESC
+            </otherwise>
+        </choose>
+
+        LIMIT #{pageDto.limit} OFFSET #{pageDto.offset}
     </select>
 
-    <select id="countAllByMe"
-            parameterType="ssafy.project.alkkagi.submission.dto.request.SubmissionSearchCondition"
-            resultType="long">
-        SELECT COUNT(DISTINCT s.id)
-        FROM submissions s
-        INNER JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
-        INNER JOIN problems p ON cp.problem_id = p.id
 
-        <include refid="searchCriteria"/>
+    <select id="selectAlgorithmsBySubmissionId" resultType="ssafy.project.alkkagi.submission.dto.response.AlgorithmResponseDto">
+        SELECT
+            a.id,
+            a.name
+        FROM submissions_algorithms sa
+                 JOIN algorithms a ON sa.algorithm_id = a.id
+        WHERE sa.submission_id = #{submission_id}
+    </select>
+
+
+    <select id="countMySubmissions" resultType="long">
+        SELECT count(*)
+        FROM submissions s
+        WHERE s.user_id = #{userId}
     </select>
 
     <select id="findAllLatestByCampaignProblemId" resultType="ssafy.project.alkkagi.submission.entity.Submission">

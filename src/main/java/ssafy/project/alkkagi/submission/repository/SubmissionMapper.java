@@ -2,7 +2,9 @@ package ssafy.project.alkkagi.submission.repository;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
+import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.entity.Submission;
 
@@ -19,16 +21,13 @@ public interface SubmissionMapper {
 
     Optional<Submission> findById(Long submissionId);
 
-    List<SubmissionListResponseDto> findAllByMe(
+    List<MySubmissionResponseDto> selectMySubmissions(
             @Param("userId") Long userId,
-            @Param("sortBy") String sortBy,
-            @Param("sortDirection") String sortDirection,
-            @Param("limit") Integer limit,
-            @Param("offset") Integer offset
+            @Param("pageDto") PageRequestDto pageDto
     );
 
     // 개수 조회
-    long countAllByMe(
+    long countMySubmissions(
             @Param("userId") Long userId
     );
 

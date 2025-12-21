@@ -14,6 +14,7 @@ import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.commons.utils.S3Service;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
+import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
@@ -21,6 +22,7 @@ import ssafy.project.alkkagi.submission.entity.Submission;
 import ssafy.project.alkkagi.submission.repository.AlgorithmMapper;
 import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
+import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 
 import java.time.LocalDateTime;
@@ -36,6 +38,7 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final SubmissionMapper submissionMapper;
     private final S3Service s3Service;
     private final AlgorithmMapper algorithmMapper;
+    private final UserMapper userMapper;
 
     @Override
     public void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto dto) {
@@ -89,40 +92,21 @@ public class SubmissionServiceImpl implements SubmissionService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResponseDto<SubmissionListResponseDto> getAllCodeSubmissionByMe(
-            Long userId, PageRequestDto pageDto) {
+    public PageResponseDto<MySubmissionResponseDto> getAllCodeSubmissionByMe(
+            Long userId, PageRequestDto pageRequestDto) {
+        User user = userMapper.findById(userId)
+            .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.",
+                ErrorCode.USER_NOT_FOUND));
 
-        // 1. 정렬 컬럼 안전하게 변환 (CamelCase -> SnakeCase)
-        // SQL Injection 방지 및 매핑
-        String dbSortBy = "s.created_at"; // 기본값
-        if ("viewCount".equals(pageDto.getSortBy())) dbSortBy = "s.view_count";
-        else if ("id".equals(pageDto.getSortBy())) dbSortBy = "s.id";
+        List<MySubmissionResponseDto> mySubmissionResponseDtoList = submissionMapper.selectMySubmissions(
+            userId, pageRequestDto);
 
-        // 2. DB에서 데이터 목록 조회 (Content)
-        List<SubmissionListResponseDto> content = submissionMapper.findAllByMe(
-                userId,
-                dbSortBy,
-                pageDto.getSortDirection(),
-                pageDto.getLimit(),
-                pageDto.getOffset()
-        );
+        long totalCount = submissionMapper.countMySubmissions(userId);
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
 
-        // 3. DB에서 전체 개수 조회 (Total Count)
-        long totalCount = submissionMapper.countAllByMe(userId);
-
-        // 4. PageInfo 생성 (계산 로직)
-        // PageInfo 구조를 몰라서 일반적인 필드로 가정했습니다. 생성자에 맞춰 수정해주세요.
-        // 보통: (현재페이지, 페이지크기, 전체개수, 전체페이지수)
-        int currentPage = (pageDto.getOffset() / pageDto.getLimit()) + 1;
-        int totalPages = (int) Math.ceil((double) totalCount / pageDto.getLimit());
-
-        PageInfo pageInfo = new PageInfo(currentPage, pageDto.getLimit(), totalCount, totalPages);
-
-        // 5. SortInfo 생성
-        SortInfo sortInfo = new SortInfo(pageDto.getSortBy(), pageDto.getSortDirection());
-
-        // 6. 최종 DTO 반환
-        return PageResponseDto.of(content, pageInfo, sortInfo);
+        return new PageResponseDto<>(mySubmissionResponseDtoList, pageInfo, sortInfo);
     }
-
 }

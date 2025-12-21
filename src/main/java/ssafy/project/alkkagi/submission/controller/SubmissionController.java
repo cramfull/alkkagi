@@ -6,6 +6,7 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import ssafy.project.alkkagi.commons.dto.*;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
+import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
@@ -57,13 +58,13 @@ public class SubmissionController {
                 .build();
 
         // 2. 서비스 호출 (리턴 타입이 이미 PageResponseDto임)
-        PageResponseDto<SubmissionListResponseDto> result =
+        PageResponseDto<MySubmissionResponseDto> mySubmissionList =
                 submissionService.getAllCodeSubmissionByMe(
                         customUserDetails.getUserId(),
                         pageRequestDto
                 );
 
         // 3. 응답
-        return SuccessResponse.success("내가 푼 문제 조회 성공", result);
+        return SuccessResponse.success("내가 푼 문제 조회 성공", mySubmissionList);
     }
 }
