@@ -106,7 +106,7 @@
 
   <select id="existsCampaignProblem" resultType="boolean">
     SELECT COUNT(*)
-    FROM campaign_problems
+    FROM campaigns_problems
     WHERE id = #{campaignProblemId}
   </select>
 
