@@ -5,6 +5,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.alkkagi.campaign.dto.response.CampaignDetailResponseDto;
 import ssafy.project.alkkagi.campaign.dto.response.CampaignProblemResponseDto;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.entity.CampaignUser;
@@ -111,15 +112,15 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = campaignMapper.findById(campaignId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
 
-        if(campaign.getStartDate().isBefore(LocalDateTime.now())) {
+        if (campaign.getStartDate().isBefore(LocalDateTime.now())) {
             throw new CustomException("이미 시작된 캠페인은 참여할 수 없습니다.", ErrorCode.BAD_REQUEST);
         }
 
-        if(campaign.getCapacity() >= Constant.LIMIT_CAMPAIGN_CAPACITY) {
+        if (campaign.getCapacity() >= Constant.LIMIT_CAMPAIGN_CAPACITY) {
             throw new CustomException(String.format("캠페인의 정원은 %d명을 넘을 수 없습니다.", Constant.LIMIT_CAMPAIGN_CAPACITY), ErrorCode.BAD_REQUEST);
         }
 
-        if(campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
+        if (campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
             throw new CustomException("이미 참여 중인 캠페인입니다.", ErrorCode.BAD_REQUEST);
         }
 
@@ -141,7 +142,7 @@ public class CampaignServiceImpl implements CampaignService {
         campaignMapper.findById(campaignId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
 
-        if(!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
+        if (!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
             throw new CustomException("캠페인에 참여중인 유저가 아닙니다.", ErrorCode.BAD_REQUEST);
         }
 
@@ -150,9 +151,9 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     public void addCampaignProblems(Long userId, Long campaignId,
-        CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
+                                    CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
         User user = userMapper.findById(userId).orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.",
-            ErrorCode.USER_NOT_FOUND));
+                ErrorCode.USER_NOT_FOUND));
         if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
             throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
         }
@@ -173,32 +174,38 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     public PageResponseDto<CampaignProblemResponseDto> getAllCampaignProblems(Long userId,
-        Long campaignId,
-        PageRequestDto pageRequestDto) {
+                                                                              Long campaignId,
+                                                                              PageRequestDto pageRequestDto) {
         // user 검증
         userMapper.findById(userId)
-            .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
         // 캠페인 문제 리스트 조회
         List<CampaignProblemResponseDto> campaignProblemResponseDtoList = campaignProblemMapper.getAllCampaignProblems(
-            campaignId,
-            pageRequestDto.getLimit(), pageRequestDto.getOffset(),
-            pageRequestDto.getSortBy(), pageRequestDto.getSortDirection());
+                campaignId,
+                pageRequestDto.getLimit(), pageRequestDto.getOffset(),
+                pageRequestDto.getSortBy(), pageRequestDto.getSortDirection());
         // 페이지 계산용 총 개수 조회
         long totalCount = campaignProblemMapper.countCampaignProblems(campaignId);
 
         PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
-            pageRequestDto.getLimit(), totalCount);
+                pageRequestDto.getLimit(), totalCount);
         SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
-            pageRequestDto.getSortDirection());
+                pageRequestDto.getSortDirection());
         return PageResponseDto.of(campaignProblemResponseDtoList, pageInfo, sortInfo);
     }
 
     @Override
-    public Campaign getDetailCampaignInfo(Long campaignId) {
-        return campaignMapper.findById(campaignId)
+    public CampaignDetailResponseDto getDetailCampaignInfo(Long campaignId, Long userId) {
+        Campaign campaign = campaignMapper.findById(campaignId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
-    }
 
+        Boolean isParticipated = campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId);
+
+        return CampaignDetailResponseDto.from(
+                campaign,
+                isParticipated
+        );
+    }
 
 }
 
