@@ -26,4 +26,6 @@ public interface CampaignProblemMapper {
 
     // 매칭 완료 처리
     void updateIsMatched(Long id);
+
+    boolean existsCampaignProblem(Long campaignProblemId);
 }

@@ -1,27 +1,37 @@
 package ssafy.project.alkkagi.submission.dto.response;
 
 
+import java.util.ArrayList;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
 import ssafy.project.alkkagi.submission.entity.Submission;
 
 import java.time.LocalDateTime;
 import java.util.List;
 
-public record SubmissionDetailResponseDto(
-        Long submissionId,
-        Long programProblemId,
-        Long userId,
-        String language,
-        String code,
-        String strategy,
-        Long execTime,
-        Long memory,
-        Boolean isSuccess,
-        Long viewCount,
-        LocalDateTime createAt,
-        LocalDateTime modifiedAt,
-        List<AlgorithmResponseDto> algorithmList
-) {
+@Getter
+@Setter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+public class SubmissionDetailResponseDto{
+        private Long submissionId;
+        private Long programProblemId;
+        private Long userId;
+        private String language;
+        private String code;
+        private String strategy;
+        private Long execTime;
+        private Long memory;
+        private Boolean isSuccess;
+        private Long viewCount;
+        private LocalDateTime createAt;
+        private LocalDateTime modifiedAt;
+        private List<AlgorithmResponseDto> algorithmList = new ArrayList<>();
+
     public static SubmissionDetailResponseDto from(Submission submission,
                                                    List<Algorithm> usedAlgorithmList) {
         return new SubmissionDetailResponseDto(

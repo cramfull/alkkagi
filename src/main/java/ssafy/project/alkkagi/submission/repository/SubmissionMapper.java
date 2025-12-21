@@ -2,6 +2,7 @@ package ssafy.project.alkkagi.submission.repository;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.entity.Submission;
 
@@ -33,4 +34,12 @@ public interface SubmissionMapper {
 
     List<Submission> findAllLatestByCampaignProblemId(Long campaignId);
 
+    Submission findSubmissionByUserIdAndCampaignProblemId(Long userId, Long campaignProblemId);
+
+    List<ReviewMatchDetailResponseDto> findReviewMatchDetailByTargetSubmissionId(Long submissionId);
+
+    List<ReviewMatchDetailResponseDto> findReviewTargets(
+        @Param("userId") Long userId,
+        @Param("campaignProblemId") Long campaignProblemId
+    );
 }
