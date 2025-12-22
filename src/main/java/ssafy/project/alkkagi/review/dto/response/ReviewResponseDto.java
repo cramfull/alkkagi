@@ -16,4 +16,5 @@ public class ReviewResponseDto {
     private Long submissionId;
     private Long parentReviewId;
     private String nickname;
+    private String profileImage;
 }

@@ -4,12 +4,33 @@
 
 <mapper namespace="ssafy.project.alkkagi.review.repository.ReviewMapper">
     
-    <select id="findAllReviewsInSubmission" parameterType="Long" resultType="ssafy.project.alkkagi.review.entity.Review">
-        SELECT * FROM reviews
-        WHERE submission_id = #{submissionId}
+<!--    <select id="findAllReviewsInSubmission" parameterType="Long" resultType="ssafy.project.alkkagi.review.entity.Review">-->
+<!--        SELECT * FROM reviews-->
+<!--        WHERE submission_id = #{submissionId}-->
+<!--        ORDER BY-->
+<!--            COALESCE(parent_review_id, id) ASC,-->
+<!--            created_at ASC-->
+<!--    </select>-->
+
+    <select id="findAllReviewsInSubmission" parameterType="Long" resultType="ssafy.project.alkkagi.review.dto.response.ReviewResponseDto">
+        SELECT
+        r.id,
+        r.content,
+        r.code_line as codeLine,
+        r.like_count as likeCount,
+        r.created_at as createdAt,
+        r.modified_at as modifiedAt,
+        r.user_id as userId,
+        r.submission_id as submissionId,
+        r.parent_review_id as parentReviewId,
+        u.nickname,
+        u.profile_image as profileImage
+        FROM reviews r
+        JOIN users u ON r.user_id = u.id
+        WHERE r.submission_id = #{submissionId}
         ORDER BY
-            COALESCE(parent_review_id, id) ASC,
-            created_at ASC
+        COALESCE(r.parent_review_id, r.id) ASC,
+        r.created_at ASC
     </select>
 
     <insert id="createReview" parameterType="ssafy.project.alkkagi.review.entity.Review"

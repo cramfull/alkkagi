@@ -8,6 +8,7 @@ import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.service.ReviewService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
@@ -27,7 +28,8 @@ public class ReviewController {
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("submissionId") Long submissionId
     ) {
-        List<Review> reviewList = reviewService.findReviewsInSubmission(submissionId);
+        Long userId = customUserDetails.getUserId();
+        List<ReviewResponseDto> reviewList = reviewService.findReviewsInSubmission(submissionId, userId);
         return SuccessResponse.success("리뷰 작성내역 조회를 성공했습니다.", reviewList);
     }
 
