@@ -4,13 +4,23 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
+import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.repository.ReviewMapper;
 import ssafy.project.alkkagi.review.service.ReviewService;
+import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
+import ssafy.project.alkkagi.submission.entity.Algorithm;
+import ssafy.project.alkkagi.submission.entity.Submission;
+import ssafy.project.alkkagi.submission.repository.AlgorithmMapper;
+import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
+import ssafy.project.alkkagi.user.dto.response.UserInfoResponseDto;
 import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 
@@ -26,6 +36,9 @@ public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewMapper reviewMapper;
     private final UserMapper userMapper;
+    private final CampaignProblemMapper campaignProblemMapper;
+    private final SubmissionMapper submissionMapper;
+    private final AlgorithmMapper algorithmMapper;
 
     @Override
     @Transactional(readOnly = true)
@@ -103,6 +116,34 @@ public class ReviewServiceImpl implements ReviewService {
             return true;
         }
 
+    }
+
+    @Override
+    public ReviewMatchResponseDto getReviewMatches(Long userId, Long campaignProblemId) {
+        User user = userMapper.findById(userId)
+            .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
+
+        if (!campaignProblemMapper.existsCampaignProblem(campaignProblemId)) {
+            throw new CustomException("존재하지 않는 캠페인 문제입니다.", ErrorCode.CAMPAIGN_PROBLEM_NOT_FOUND);
+        }
+
+        // 내 review, userinfo 찾기
+        Submission submission = submissionMapper.findSubmissionByUserIdAndCampaignProblemId(userId, campaignProblemId);
+        List<Algorithm> usedAlgorithmList = algorithmMapper.findAllBySubmissionId(submission.getId());
+
+        ReviewMatchDetailResponseDto myReviewInfo = ReviewMatchDetailResponseDto.from(null,
+            SubmissionDetailResponseDto.from(submission, usedAlgorithmList),
+            UserInfoResponseDto.from(user));
+
+        // reviewer 리스트 찾기
+        List<ReviewMatchDetailResponseDto> reviewerList = submissionMapper.findReviewMatchDetailByTargetSubmissionId(
+            submission.getId());
+
+        // reviewee 리스트 찾기
+        List<ReviewMatchDetailResponseDto> revieweeList = submissionMapper.findReviewTargets(userId,
+            campaignProblemId);
+
+        return new ReviewMatchResponseDto(reviewerList,revieweeList,myReviewInfo);
     }
 
 }

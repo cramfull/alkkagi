@@ -3,7 +3,6 @@ package ssafy.project.alkkagi.campaign.repository;
 import java.util.List;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
-import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
 import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestDto;
 import ssafy.project.alkkagi.campaign.dto.response.CampaignProblemResponseDto;
 import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
@@ -22,4 +21,11 @@ public interface CampaignProblemMapper {
     void deleteCampaignProblems(@Param("campaignId") Long campaignId, @Param("problemId") Long problemId);
 
     boolean existsProblemInCampaign(@Param("campaignId") Long campaignId, @Param("campaignProblemId") Long campaignProblemId);
+
+    List<CampaignProblem> findPendingMatches();
+
+    // 매칭 완료 처리
+    void updateIsMatched(Long id);
+
+    boolean existsCampaignProblem(Long campaignProblemId);
 }

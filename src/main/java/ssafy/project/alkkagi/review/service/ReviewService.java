@@ -2,6 +2,7 @@ package ssafy.project.alkkagi.review.service;
 
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 
 import java.util.List;
@@ -18,4 +19,5 @@ public interface ReviewService {
 
     boolean likeReview(Long userId, Long reviewId);
 
+    ReviewMatchResponseDto getReviewMatches(Long userid, Long campaignProblemId);
 }

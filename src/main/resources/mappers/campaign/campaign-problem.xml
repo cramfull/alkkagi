@@ -102,4 +102,22 @@
         AND problem_id = #{problemId}
     </delete>
 
+  <select id="findPendingMatches" resultType="ssafy.project.alkkagi.campaign.entity.CampaignProblem">
+    SELECT *
+    FROM campaigns_problems
+    WHERE is_matched = FALSE
+      AND end_date &lt;= NOW()  </select>
+
+  <update id="updateIsMatched">
+    UPDATE campaigns_problems
+    SET is_matched = TRUE
+    WHERE id = #{id}
+  </update>
+
+  <select id="existsCampaignProblem" resultType="boolean">
+    SELECT COUNT(*)
+    FROM campaigns_problems
+    WHERE id = #{campaignProblemId}
+  </select>
+
 </mapper>

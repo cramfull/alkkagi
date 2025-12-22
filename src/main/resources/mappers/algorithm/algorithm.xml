@@ -24,4 +24,16 @@
         WHERE sa.submission_id = #{submissionId}
     </select>
 
+  <select id="findAllAlgorithmsByCampaignId" resultType="ssafy.project.alkkagi.submission.dto.SubmissionAlgorithmFlatDto">
+    SELECT
+      s.id AS submissionId,
+      a.id AS algorithmId,
+      a.name AS algorithmName
+    FROM submissions s
+           INNER JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+           INNER JOIN submissions_algorithms sa ON s.id = sa.submission_id
+           INNER JOIN algorithms a ON sa.algorithm_id = a.id
+    WHERE cp.campaign_id = #{campaignId}
+  </select>
+
 </mapper>

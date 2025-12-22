@@ -2,6 +2,9 @@ package ssafy.project.alkkagi.submission.repository;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
+import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.entity.Submission;
 
@@ -18,16 +21,13 @@ public interface SubmissionMapper {
 
     Optional<Submission> findById(Long submissionId);
 
-    List<SubmissionListResponseDto> findAllByMe(
+    List<MySubmissionResponseDto> selectMySubmissions(
             @Param("userId") Long userId,
-            @Param("sortBy") String sortBy,
-            @Param("sortDirection") String sortDirection,
-            @Param("limit") Integer limit,
-            @Param("offset") Integer offset
+            @Param("pageDto") PageRequestDto pageDto
     );
 
     // 개수 조회
-    long countAllByMe(
+    long countMySubmissions(
             @Param("userId") Long userId
     );
 
@@ -48,5 +48,15 @@ public interface SubmissionMapper {
             @Param("incSubmission") boolean incSubmission, // 무조건 true 전달 예정
             @Param("incParticipant") boolean incParticipant, // 첫 제출일 때만 true
             @Param("incSolved") boolean incSolved           // 첫 정답일 때만 true
+
+    List<Submission> findAllLatestByCampaignProblemId(Long campaignId);
+
+    Submission findSubmissionByUserIdAndCampaignProblemId(Long userId, Long campaignProblemId);
+
+    List<ReviewMatchDetailResponseDto> findReviewMatchDetailByTargetSubmissionId(Long submissionId);
+
+    List<ReviewMatchDetailResponseDto> findReviewTargets(
+        @Param("userId") Long userId,
+        @Param("campaignProblemId") Long campaignProblemId
     );
 }
