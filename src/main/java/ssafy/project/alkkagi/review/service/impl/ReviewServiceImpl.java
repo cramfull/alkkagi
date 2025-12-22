@@ -2,14 +2,21 @@ package ssafy.project.alkkagi.review.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
+import ssafy.project.alkkagi.commons.dto.PageInfo;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.commons.dto.PageResponseDto;
+import ssafy.project.alkkagi.commons.dto.SortInfo;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
+import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewResponseDto;
@@ -146,5 +153,47 @@ public class ReviewServiceImpl implements ReviewService {
 
         return new ReviewMatchResponseDto(reviewerList,revieweeList,myReviewInfo);
     }
+
+    @Override
+    public PageResponseDto<RequireReviewResponseDto> getRequireReviews(Long userId, PageRequestDto pageRequestDto) {
+        List<RequireReviewResponseDto> requireReviews = reviewMapper.getRequireReviews(userId, pageRequestDto);
+
+        long totalCount = reviewMapper.countMyRequireReviews(userId);
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
+
+        return new PageResponseDto<>(requireReviews, pageInfo, sortInfo);
+    }
+
+    @Override
+    public PageResponseDto<MyReviewResponseDto> getMyReceiveReviews(Long userid, PageRequestDto pageRequestDto){
+        List<MyReviewResponseDto> receiveReviews = reviewMapper.findReceivedReviews(userid,
+            pageRequestDto);
+
+        long totalCount = reviewMapper.countReceivedReviews(userid);
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
+
+        return new PageResponseDto<>(receiveReviews, pageInfo, sortInfo);
+    }
+
+    @Override
+    public PageResponseDto<MyReviewResponseDto> getMyWrittenReviews(Long userId,
+        PageRequestDto pageRequestDto) {
+        List<MyReviewResponseDto> writtenReviews = reviewMapper.findWrittenReviews(userId,
+            pageRequestDto);
+
+        long totalCount = reviewMapper.countWrittenReviews(userId);
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
+        return new PageResponseDto<>(writtenReviews, pageInfo, sortInfo);
+    }
+
 
 }
