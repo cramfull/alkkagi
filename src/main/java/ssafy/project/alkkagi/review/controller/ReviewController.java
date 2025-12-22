@@ -4,9 +4,12 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.service.ReviewService;
@@ -87,4 +90,24 @@ public class ReviewController {
         return SuccessResponse.success("리뷰 매칭 정보 조회 성공!", reviewMatchResponseDto);
     }
 
+    @GetMapping("/lists/require")
+    public SuccessResponse getRequireReviews(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @RequestParam(value = "sortBy", defaultValue = "endDate") String sortBy,
+        @RequestParam(value = "sortDirection", defaultValue = "asc") String sortDirection,
+        @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+        @RequestParam(value = "offset", defaultValue = "0") Integer offset
+    ) {
+        PageRequestDto pageRequestDto = PageRequestDto.builder()
+            .limit(limit)
+            .offset(offset)
+            .sortBy(sortBy)
+            .sortDirection(sortDirection)
+            .build();
+
+        PageResponseDto<RequireReviewResponseDto> myRequireReviews = reviewService.getRequireReviews(
+            customUserDetails.getUserId(), pageRequestDto);
+
+        return SuccessResponse.success("내 요구된 리뷰 조회 성공!", myRequireReviews);
+    }
 }

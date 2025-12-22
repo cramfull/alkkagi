@@ -6,10 +6,15 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
+import ssafy.project.alkkagi.commons.dto.PageInfo;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.commons.dto.PageResponseDto;
+import ssafy.project.alkkagi.commons.dto.SortInfo;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
@@ -146,4 +151,16 @@ public class ReviewServiceImpl implements ReviewService {
         return new ReviewMatchResponseDto(reviewerList,revieweeList,myReviewInfo);
     }
 
+    @Override
+    public PageResponseDto<RequireReviewResponseDto> getRequireReviews(Long userId, PageRequestDto pageRequestDto) {
+        List<RequireReviewResponseDto> requireReviews = reviewMapper.getRequireReviews(userId, pageRequestDto);
+
+        long totalCount = reviewMapper.countMyRequireReviews(userId);
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
+
+        return new PageResponseDto<>(requireReviews, pageInfo, sortInfo);
+    }
 }
