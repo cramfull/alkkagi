@@ -21,6 +21,7 @@ import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import ssafy.project.alkkagi.user.service.jwt.JwtAuthenticationTokenFilter;
 import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
+import ssafy.project.alkkagi.user.service.jwt.RedisJwtService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetailsService;
 
 import java.util.List;
@@ -32,6 +33,7 @@ public class SecurityConfig {
 
     private final CustomUserDetailsService customUserDetailsService;
     private final JwtTokenProvider jwtTokenProvider;
+    private final RedisJwtService redisJwtService;
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -42,7 +44,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .formLogin(AbstractHttpConfigurer::disable)
                 .httpBasic(AbstractHttpConfigurer::disable)
-                .addFilterBefore(new JwtAuthenticationTokenFilter(jwtTokenProvider),
+                .addFilterBefore(new JwtAuthenticationTokenFilter(jwtTokenProvider, redisJwtService),
                         UsernamePasswordAuthenticationFilter.class)
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll())

@@ -33,6 +33,9 @@ public class JwtTokenProvider {
     @Value("${jwt.accessExpiration}")
     private long accessTokenValidTime;
 
+    @Value("${jwt.refreshExpiration}")
+    private long refreshTokenValidTime;
+
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(secretKey.getBytes());
     }
@@ -44,6 +47,14 @@ public class JwtTokenProvider {
             throw new RuntimeException(e);
         }
 
+    }
+
+    public String createRefreshToken(Authentication authentication, String ip) {
+        try {
+            return createToken(authentication, ip, "refresh", refreshTokenValidTime);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
     }
 
     private String createToken(Authentication authentication, String ip, String tokenType, long validTime) {
@@ -64,6 +75,7 @@ public class JwtTokenProvider {
                 .claim("userId", userId)
                 .claim("ip", ip)
                 .claim("role", authorities)
+                .claim("tokenType", tokenType)
                 .setExpiration(new Date(System.currentTimeMillis() + validTime))
                 .signWith(getSigningKey(), SignatureAlgorithm.HS256)
                 .compact();
@@ -133,5 +145,8 @@ public class JwtTokenProvider {
         return this.accessTokenValidTime;
     }
 
+    public long getRefreshTokenValidTime() {
+        return this.refreshTokenValidTime;
+    }
 
 }

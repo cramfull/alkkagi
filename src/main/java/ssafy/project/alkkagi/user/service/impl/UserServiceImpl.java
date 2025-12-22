@@ -21,6 +21,7 @@ import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 import ssafy.project.alkkagi.user.service.UserService;
 import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
+import ssafy.project.alkkagi.user.service.jwt.RedisJwtService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
 import java.util.List;
@@ -36,6 +37,7 @@ public class UserServiceImpl implements UserService {
     private final JwtTokenProvider jwtTokenProvider;
     private final AuthenticationManager authenticationManager;
     private final S3Service s3Service;
+    private final RedisJwtService redisJwtService;
 
     @Override
     public void signup(UserSignupRequest signupRequest) {
@@ -49,6 +51,11 @@ public class UserServiceImpl implements UserService {
 
         // 4. DB 저장
         userMapper.signup(user);
+    }
+
+    @Override
+    public void logout(Long userId) {
+        redisJwtService.delete(userId);
     }
 
     @Override
@@ -72,7 +79,11 @@ public class UserServiceImpl implements UserService {
 
         String ip = jwtTokenProvider.getIpFromRequest(request);
         // 아래에서 토큰을 authentication 기반으로 만든다,
-        String accessToken = jwtTokenProvider.createAccessToken(authentication, ip); // rt 안씀
+        String accessToken = jwtTokenProvider.createAccessToken(authentication, ip);
+        String refreshToken = jwtTokenProvider.createRefreshToken(authentication, ip);
+
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
+        redisJwtService.save(customUserDetails.getUserId(), refreshToken, ip); // redist에 rt저장
 
         user = userMapper.findById(((CustomUserDetails) authentication.getPrincipal()).getUserId())
                 .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다", ErrorCode.ACCESS_DENIED));
@@ -80,6 +91,7 @@ public class UserServiceImpl implements UserService {
         return AuthResultDto.builder()
                 .localLoginResponseDto(LocalLoginResponseDto.from(user))
                 .accessToken(accessToken)
+                .refreshToken(refreshToken)
                 .build();
     }
     @Override

@@ -9,4 +9,5 @@ import lombok.*;
 public class AuthResultDto {
     private LocalLoginResponseDto localLoginResponseDto;
     private String accessToken;
+    private String refreshToken;
 }
