@@ -1,17 +1,26 @@
-# 1단계: 빌드 스테이지 (Gradle 빌드 수행)
-FROM gradle:8.5-jdk17 AS build
+# 1단계: 빌드 스테이지
+FROM eclipse-temurin:17-jdk-jammy AS build
 WORKDIR /app
-# 소스 코드 복사
 COPY . .
-# JAR 파일 생성 (테스트 제외)
-RUN ./gradlew clean build -x test
+# Maven 빌드 (테스트 제외)
+RUN ./mvnw clean package -DskipTests
 
-# 2단계: 실행 스테이지 (최종 이미지 생성)
+# 2단계: 실행 스테이지
 FROM eclipse-temurin:17-jdk-slim
 WORKDIR /app
-# 빌드 스테이지에서 생성된 JAR만 가져옴
-COPY --from=build /app/build/libs/*-SNAPSHOT.jar app.jar
+
+# 빌드된 JAR 파일과 APM 에이전트 복사
+# Maven은 보통 target 폴더에 생성됩니다.
+COPY --from=build /app/target/*.jar app.jar
+COPY elastic-apm-agent.jar agent.jar
+
+# 로그 폴더 생성
+RUN mkdir logs
 
 EXPOSE 8080
-# t3.large 사양에 맞춰 JVM 메모리 최적화 (1GB 할당)
-ENTRYPOINT ["java", "-Xmx1024m", "-Duser.timezone=Asia/Seoul", "-jar", "app.jar"]
+
+ENTRYPOINT ["java", \
+            "-javaagent:/app/agent.jar", \
+            "-Xmx1024m", \
+            "-Duser.timezone=Asia/Seoul", \
+            "-jar", "app.jar"]
