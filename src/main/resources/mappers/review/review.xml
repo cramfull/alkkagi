@@ -78,6 +78,140 @@
         WHERE id = #{reviewId} AND like_count > 0
     </update>
 
+    <resultMap id="RequireReviewResultMap" type="ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto">
+        <id property="submissionId" column="submission_id"/>
+        <result property="language" column="language"/>
+        <result property="isSuccess" column="is_success"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="modifiedAt" column="modified_at"/>
+        <result property="viewCount" column="view_count"/>
 
+        <result property="campaignTitle" column="campaign_title"/>
+
+        <result property="platformType" column="platform_type"/>
+        <result property="problemNo" column="problem_no"/>
+        <result property="problemTitle" column="problem_title"/>
+        <result property="difficultyType" column="difficulty_type"/>
+
+        <result property="startDate" column="cp_start_date"/>
+        <result property="endDate" column="cp_end_date"/>
+
+        <result property="reviewCount" column="review_count"/>
+
+        <collection property="algorithmList" ofType="ssafy.project.alkkagi.submission.dto.response.AlgorithmResponseDto">
+            <id property="id" column="algorithm_id"/>
+            <result property="name" column="algorithm_name"/>
+        </collection>
+    </resultMap>
+
+    <select id="getRequireReviews" resultMap="RequireReviewResultMap">
+        SELECT
+        /* Submission Info */
+        s.id                AS submission_id,
+        s.language,
+        s.is_success,
+        s.created_at,
+        s.modified_at,
+        s.view_count,
+
+        /* Campaign Info */
+        c.title             AS campaign_title,
+
+        /* Problem Info */
+        p.platform_type,
+        p.problem_no,
+        p.title             AS problem_title,
+        p.difficulty_type,
+
+        /* Campaign_Problem Info */
+        cp.start_date       AS cp_start_date,
+        cp.end_date         AS cp_end_date,
+
+        /* Algorithm Info */
+        a.id                AS algorithm_id,
+        a.name              AS algorithm_name,
+
+        /* Reviews Count */
+        (SELECT COUNT(*) FROM reviews r WHERE r.submission_id = s.id) AS review_count
+
+        FROM submissions s
+
+        /* [핵심] 페이징 서브쿼리 */
+        JOIN (
+        SELECT rm.reviewee_submission_id AS id
+        FROM reviews_matches rm
+        JOIN submissions s ON rm.reviewee_submission_id = s.id
+        JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+
+        WHERE rm.reviewer_id = #{userId}
+        AND rm.is_done = FALSE
+
+        /* 정렬 컬럼 매핑 (CamelCase -> SnakeCase) */
+        <choose>
+            <when test="pageDto.sortBy == 'endDate'">
+                ORDER BY cp.end_date
+            </when>
+            <when test="pageDto.sortBy == 'createdAt'">
+                ORDER BY s.created_at
+            </when>
+            <otherwise>
+                ORDER BY cp.end_date
+            </otherwise>
+        </choose>
+
+        /* 정렬 방향 (기본값 ASC) */
+        <choose>
+            <when test="pageDto.sortDirection != null and pageDto.sortDirection != ''">
+                ${pageDto.sortDirection}
+            </when>
+            <otherwise>
+                ASC
+            </otherwise>
+        </choose>
+
+        LIMIT #{pageDto.limit} OFFSET #{pageDto.offset}
+        ) target ON s.id = target.id
+
+        /* 메인 데이터 조인 */
+        JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+        JOIN campaigns c ON cp.campaign_id = c.id
+        JOIN problems p ON cp.problem_id = p.id
+
+        /* 1:N 관계 */
+        LEFT JOIN submissions_algorithms sa ON s.id = sa.submission_id
+        LEFT JOIN algorithms a ON sa.algorithm_id = a.id
+
+        /* 최종 출력 정렬 (서브쿼리와 동일하게 맞춤) */
+        <choose>
+            <when test="pageDto.sortBy == 'endDate'">
+                ORDER BY cp.end_date
+            </when>
+            <when test="pageDto.sortBy == 'createdAt'">
+                ORDER BY s.created_at
+            </when>
+            <when test="pageDto.sortBy != null and pageDto.sortBy != ''">
+                ORDER BY ${pageDto.sortBy}
+            </when>
+            <otherwise>
+                ORDER BY cp.end_date
+            </otherwise>
+        </choose>
+
+        <choose>
+            <when test="pageDto.sortDirection != null and pageDto.sortDirection != ''">
+                ${pageDto.sortDirection}
+            </when>
+            <otherwise>
+                ASC
+            </otherwise>
+        </choose>
+    </select>
+
+    <select id="countMyRequireReviews" resultType="long">
+        SELECT COUNT(*)
+        FROM reviews_matches rm
+        WHERE rm.reviewer_id = #{userId}
+          AND rm.is_done = FALSE
+    </select>
 
 </mapper>

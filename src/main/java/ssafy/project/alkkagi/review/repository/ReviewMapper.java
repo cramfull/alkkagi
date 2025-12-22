@@ -2,6 +2,8 @@ package ssafy.project.alkkagi.review.repository;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 
 import java.util.List;
@@ -33,4 +35,10 @@ public interface ReviewMapper {
     void increaseLikeCount(Long reviewId);
 
     void decreaseLikeCount(Long reviewId);
+
+    List<RequireReviewResponseDto> getRequireReviews(@Param("userId") Long userId,
+        @Param("pageDto") PageRequestDto pageDto
+    );
+
+    long countMyRequireReviews(@Param("userId") Long userId);
 }
