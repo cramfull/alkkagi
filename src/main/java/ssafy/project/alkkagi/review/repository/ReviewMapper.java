@@ -3,6 +3,9 @@ package ssafy.project.alkkagi.review.repository;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import ssafy.project.alkkagi.review.dto.response.ReviewResponseDto;
+import ssafy.project.alkkagi.commons.dto.PageRequestDto;
+import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
+import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 
 import java.util.List;
@@ -34,4 +37,25 @@ public interface ReviewMapper {
     void increaseLikeCount(Long reviewId);
 
     void decreaseLikeCount(Long reviewId);
+
+    List<RequireReviewResponseDto> getRequireReviews(@Param("userId") Long userId,
+        @Param("pageDto") PageRequestDto pageDto
+    );
+
+    long countMyRequireReviews(@Param("userId") Long userId);
+
+    List<MyReviewResponseDto> findReceivedReviews(
+        @Param("userId") Long userId,
+        @Param("pageRequest") PageRequestDto pageRequestDto
+    );
+
+    long countReceivedReviews(@Param("userId") Long userId);
+
+    List<MyReviewResponseDto> findWrittenReviews(
+        @Param("userId") Long userId,
+        @Param("pageRequest") PageRequestDto pageRequestDto
+    );
+
+    // 2. 내가 쓴 리뷰 전체 카운트
+    long countWrittenReviews(@Param("userId") Long userId);
 }
