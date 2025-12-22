@@ -48,6 +48,7 @@ public interface SubmissionMapper {
             @Param("incSubmission") boolean incSubmission, // 무조건 true 전달 예정
             @Param("incParticipant") boolean incParticipant, // 첫 제출일 때만 true
             @Param("incSolved") boolean incSolved           // 첫 정답일 때만 true
+    );
 
     List<Submission> findAllLatestByCampaignProblemId(Long campaignId);
 
