@@ -131,9 +131,8 @@ public class UserServiceImpl implements UserService {
         if (userMapper.existsByNickname(updateUserInfoRequestDto.getNickname())) {
             throw new CustomException("이미 존재하는 닉네임입니다.", ErrorCode.ALREADY_EXISTS_NICKNAME);
         }
-
         user.updateUserInfo(updateUserInfoRequestDto.getNickname(), updateUserInfoRequestDto.getDescription());
-
+        userMapper.updateUserInfo(user);
         return UpdateUserInfoResponseDto.from(user);
     }
 
@@ -146,7 +145,7 @@ public class UserServiceImpl implements UserService {
         String newImageUrl = s3Service.uploadProfileImage(image, userId);
 
         user.updateProfileImage(newImageUrl);
-
+        userMapper.updateProfileImage(userId, newImageUrl);
         return UpdateUserProfileImageResponseDto.from(newImageUrl);
     }
 
@@ -157,6 +156,7 @@ public class UserServiceImpl implements UserService {
                 .orElseThrow(() -> new CustomException("해당 유저가 존재하지 않습니다.", ErrorCode.USER_NOT_FOUND));
 
         user.updateProfileImage(Constant.DEFAULT_USER_IMAGE_URL);
+        userMapper.updateProfileImage(userId, Constant.DEFAULT_USER_IMAGE_URL);
         return UpdateUserProfileImageResponseDto.from(Constant.DEFAULT_USER_IMAGE_URL);
     }
 

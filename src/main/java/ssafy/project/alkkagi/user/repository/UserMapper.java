@@ -1,6 +1,7 @@
 package ssafy.project.alkkagi.user.repository;
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.entity.UserRole;
 
@@ -29,4 +30,8 @@ public interface UserMapper {
 
     List<User> findByEmailContainingIgnoreCase(String content);
 
+    void updateUserInfo(User user);
+
+    // 2. 프로필 이미지 수정 (이미지 URL만 변경)
+    void updateProfileImage(@Param("id") Long id, @Param("profileImage") String profileImage);
 }

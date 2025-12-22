@@ -14,7 +14,7 @@ public interface CampaignProblemMapper {
 
     long countCampaignProblems(Long campaignId);
 
-    List<CampaignProblemResponseDto> getAllCampaignProblems(Long campaignId, Integer limit, Integer offset, String sortBy, String sortDirection);
+    List<CampaignProblemResponseDto> getAllCampaignProblems(Long userId, Long campaignId, Integer limit, Integer offset, String sortBy, String sortDirection);
 
     void insertCampaignProblems(@Param("campaignId") Long campaignId, @Param("request")
     CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto);

@@ -180,7 +180,9 @@ public class CampaignServiceImpl implements CampaignService {
         userMapper.findById(userId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
         // 캠페인 문제 리스트 조회
+
         List<CampaignProblemResponseDto> campaignProblemResponseDtoList = campaignProblemMapper.getAllCampaignProblems(
+                userId,
                 campaignId,
                 pageRequestDto.getLimit(), pageRequestDto.getOffset(),
                 pageRequestDto.getSortBy(), pageRequestDto.getSortDirection());

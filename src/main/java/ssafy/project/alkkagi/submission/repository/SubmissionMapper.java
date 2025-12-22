@@ -30,4 +30,23 @@ public interface SubmissionMapper {
     long countAllByMe(
             @Param("userId") Long userId
     );
+
+    boolean existsByUserIdAndCampaignProblemId(@Param("userId") Long userId, @Param("campaignProblemId") Long campaignProblemId);
+
+    /**
+     * 2. 이전에 한 번이라도 정답(true)을 맞춘 적이 있는지 확인 (해결사 수 체크용)
+     */
+    boolean existsSuccessByUserIdAndCampaignProblemId(@Param("userId") Long userId, @Param("campaignProblemId") Long campaignProblemId);
+
+    /**
+     * 3. 캠페인 문제의 카운트들을 업데이트
+     */
+    void updateCampaignProblemCounters(
+            @Param("isSuccess") Boolean isSuccess,
+            @Param("userId") Long userId,
+            @Param("id") Long campaignProblemId,
+            @Param("incSubmission") boolean incSubmission, // 무조건 true 전달 예정
+            @Param("incParticipant") boolean incParticipant, // 첫 제출일 때만 true
+            @Param("incSolved") boolean incSolved           // 첫 정답일 때만 true
+    );
 }

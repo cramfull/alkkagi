@@ -21,5 +21,6 @@ public class CampaignProblemResponseDto{
     private LocalDateTime startDate;
     private LocalDateTime endDate;
     private Long campaignId;
+    private boolean isSubmitted;
     private Problem problem;
 }
