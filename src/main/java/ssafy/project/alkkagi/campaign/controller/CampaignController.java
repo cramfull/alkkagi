@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.campaign.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -100,9 +101,10 @@ public class CampaignController {
     public SuccessResponse addCampaignProblems(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable Long campaignId,
-            @RequestBody @Valid CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
+            @RequestBody @Valid CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto,
+            HttpServletRequest request) {
 
-        campaignService.addCampaignProblems(customUserDetails.getUserId(), campaignId, campaignProblemsCreateRequestDto);
+        campaignService.addCampaignProblems(customUserDetails.getUserId(), campaignId, campaignProblemsCreateRequestDto, request);
         return SuccessResponse.success("캠페인 문제 추가 성공", null);
     }
 

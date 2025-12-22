@@ -88,10 +88,10 @@
 
     <insert id="insertCampaignProblems">
         INSERT INTO campaigns_problems
-        (participant_count, submission_count, solved_count, view_count, start_date, end_date, campaign_id, problem_id)
+        (participant_count, submission_count, solved_count, view_count, start_date, end_date, campaign_id, problem_id, is_matched)
         VALUES
         <foreach collection="request.problems" item="dto" separator=",">
-            (0, 0, 0, 0, #{dto.startDate}, #{dto.endDate}, #{campaignId}, #{dto.problemId})
+            (0, 0, 0, 0, #{dto.startDate}, #{dto.endDate}, #{campaignId}, #{dto.problemId}, false)
         </foreach>
     </insert>
 
@@ -99,7 +99,7 @@
         DELETE FROM campaigns_problems
         WHERE
         campaign_id = #{campaignId}
-        AND problem_id = #{problemId}
+        AND id = #{problemId}
     </delete>
 
   <select id="findPendingMatches" resultType="ssafy.project.alkkagi.campaign.entity.CampaignProblem">
