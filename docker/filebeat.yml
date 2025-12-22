@@ -1,0 +1,19 @@
+filebeat.inputs:
+  - type: log
+    enabled: true
+    paths:
+      - /usr/share/filebeat/target_logs/*.log  # 도커 내부 경로 (나중에 볼륨 매핑함)
+    json.keys_under_root: true # JSON 파싱
+    json.add_error_key: true
+
+output.elasticsearch:
+  hosts: ["elasticsearch:9200"]
+  index: "springboot-log-%{+yyyy.MM.dd}"
+
+setup.kibana:
+  host: "kibana:5601"
+
+# 인덱스 템플릿 설정 끄기 (간단한 실습을 위해)
+setup.ilm.enabled: false
+setup.template.name: "springboot-log"
+setup.template.pattern: "springboot-log-*"

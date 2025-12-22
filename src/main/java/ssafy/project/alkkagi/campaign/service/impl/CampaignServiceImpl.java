@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.campaign.service.impl;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -33,6 +34,7 @@ import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestD
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 
 import ssafy.project.alkkagi.user.entity.User;
+import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 
 
 @Slf4j
@@ -46,6 +48,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final UserMapper userMapper;
     private final S3Service s3Service;
     private final CampaignProblemMapper campaignProblemMapper;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @Override
     @Transactional(readOnly = true)
@@ -151,12 +154,26 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     public void addCampaignProblems(Long userId, Long campaignId,
-                                    CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto) {
+                                    CampaignProblemsCreateRequestDto campaignProblemsCreateRequestDto,
+                                    HttpServletRequest request) {
         User user = userMapper.findById(userId).orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.",
                 ErrorCode.USER_NOT_FOUND));
+
+        String clientIp = jwtTokenProvider.getIpFromRequest(request);
+
         if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
-            throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
+            // [필요한 정보만 예쁘게 정리]
+            String securityWarning = String.format(
+                    "🚨 *비정상적 관리자 권한 접근 탐지*\n" +
+                            "> • *User ID*: `%d` (%s)\n" +
+                            "> • *Client IP*: `%s` \n" +
+                            "> • *Action*: `Campaign %d 문제 등록 시도`",
+                    userId, user.getNickname(), clientIp, campaignId
+            );
+            log.error(securityWarning);
+            throw new CustomException(securityWarning, ErrorCode.FORBIDDEN);
         }
+
         campaignProblemMapper.insertCampaignProblems(campaignId, campaignProblemsCreateRequestDto);
     }
 

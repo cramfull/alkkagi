@@ -2,6 +2,7 @@ package ssafy.project.alkkagi.review.repository;
 
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+import ssafy.project.alkkagi.review.dto.response.ReviewResponseDto;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
@@ -15,7 +16,7 @@ import ssafy.project.alkkagi.submission.entity.ReviewMatch;
 @Mapper
 public interface ReviewMapper {
 
-    List<Review> findAllReviewsInSubmission(Long submissionId);
+    List<ReviewResponseDto> findAllReviewsInSubmission(Long submissionId);
 
     void createReview(Review review);
 

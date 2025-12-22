@@ -7,13 +7,14 @@ import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 
 import java.util.List;
 
 public interface ReviewService {
 
-    List<Review> findReviewsInSubmission(Long submissionId);
+    List<ReviewResponseDto> findReviewsInSubmission(Long submissionId, Long userId);
 
     void createReview(Long userId, CreateReviewRequestDto dto);
 

@@ -19,6 +19,7 @@ import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
+import ssafy.project.alkkagi.review.dto.response.ReviewResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
 import ssafy.project.alkkagi.review.repository.ReviewMapper;
 import ssafy.project.alkkagi.review.service.ReviewService;
@@ -49,8 +50,8 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<Review> findReviewsInSubmission(Long submissionId) {
-        List<Review> reviewList = reviewMapper.findAllReviewsInSubmission(submissionId);
+    public List<ReviewResponseDto> findReviewsInSubmission(Long submissionId, Long userId) {
+        List<ReviewResponseDto> reviewList = reviewMapper.findAllReviewsInSubmission(submissionId);
 
         return reviewList.stream()
                 .collect(Collectors.toUnmodifiableList()); // 방어적 복사? 인건가이거?
