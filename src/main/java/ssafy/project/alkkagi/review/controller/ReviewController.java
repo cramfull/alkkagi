@@ -9,6 +9,7 @@ import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
@@ -27,8 +28,8 @@ public class ReviewController {
     @GetMapping("/{submissionId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse detailReviewInSubmission(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @PathVariable("submissionId") Long submissionId
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("submissionId") Long submissionId
     ) {
         List<Review> reviewList = reviewService.findReviewsInSubmission(submissionId);
         return SuccessResponse.success("리뷰 작성내역 조회를 성공했습니다.", reviewList);
@@ -37,8 +38,8 @@ public class ReviewController {
     @PostMapping("")
     @ResponseStatus(HttpStatus.CREATED)
     public SuccessResponse createReview(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @RequestBody CreateReviewRequestDto createReviewRequestDto
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @RequestBody CreateReviewRequestDto createReviewRequestDto
     ) {
         Long userId = customUserDetails.getUserId();
         reviewService.createReview(userId, createReviewRequestDto);
@@ -49,9 +50,9 @@ public class ReviewController {
     @PutMapping("/{reviewId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse updateReview(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @RequestBody UpdateReviewRequestDto updateReviewRequestDto, // DTO 만들기
-            @PathVariable("reviewId") Long reviewId
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @RequestBody UpdateReviewRequestDto updateReviewRequestDto, // DTO 만들기
+        @PathVariable("reviewId") Long reviewId
     ) {
         Long userId = customUserDetails.getUserId();
         reviewService.updateReview(userId, reviewId, updateReviewRequestDto);
@@ -61,8 +62,8 @@ public class ReviewController {
     @DeleteMapping("/{reviewId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse deleteReview(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @PathVariable("reviewId") Long reviewId
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("reviewId") Long reviewId
     ) {
         Long userId = customUserDetails.getUserId();
         reviewService.deleteReview(userId, reviewId);
@@ -72,8 +73,8 @@ public class ReviewController {
     @PostMapping("/{reviewId}/likes")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse likeReview(
-            @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @PathVariable("reviewId") Long reviewId
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("reviewId") Long reviewId
     ) {
         Long userId = customUserDetails.getUserId();
         boolean isLike = reviewService.likeReview(userId, reviewId);
@@ -84,7 +85,7 @@ public class ReviewController {
     public SuccessResponse getReviewMatches(
         @AuthenticationPrincipal CustomUserDetails customUserDetails,
         @PathVariable Long campaignProblemId
-    ){
+    ) {
         ReviewMatchResponseDto reviewMatchResponseDto = reviewService.getReviewMatches(
             customUserDetails.getUserId(), campaignProblemId);
         return SuccessResponse.success("리뷰 매칭 정보 조회 성공!", reviewMatchResponseDto);
@@ -109,5 +110,48 @@ public class ReviewController {
             customUserDetails.getUserId(), pageRequestDto);
 
         return SuccessResponse.success("내 요구된 리뷰 조회 성공!", myRequireReviews);
+    }
+
+    @GetMapping("/lists/receive")
+    public SuccessResponse getMyReceiveReviews(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @RequestParam(value = "sortBy", defaultValue = "createdAt") String sortBy,
+        @RequestParam(value = "sortDirection", defaultValue = "desc") String sortDirection,
+        @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+        @RequestParam(value = "offset", defaultValue = "0") Integer offset
+        ) {
+
+        PageRequestDto pageRequestDto = PageRequestDto.builder()
+            .limit(limit)
+            .offset(offset)
+            .sortBy(sortBy)
+            .sortDirection(sortDirection)
+            .build();
+
+        PageResponseDto<MyReviewResponseDto> myReceiveReviews = reviewService.getMyReceiveReviews(
+            customUserDetails.getUserId(), pageRequestDto);
+
+        return SuccessResponse.success("내가 받은 리뷰 조회 성공!", myReceiveReviews);
+    }
+
+    @GetMapping("lists/done")
+    public SuccessResponse getMyWrittenReviews( @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @RequestParam(value = "sortBy", defaultValue = "createdAt") String sortBy,
+        @RequestParam(value = "sortDirection", defaultValue = "desc") String sortDirection,
+        @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+        @RequestParam(value = "offset", defaultValue = "0") Integer offset
+    ) {
+
+        PageRequestDto pageRequestDto = PageRequestDto.builder()
+            .limit(limit)
+            .offset(offset)
+            .sortBy(sortBy)
+            .sortDirection(sortDirection)
+            .build();
+
+        PageResponseDto<MyReviewResponseDto> myReceiveReviews = reviewService.getMyWrittenReviews(
+            customUserDetails.getUserId(), pageRequestDto);
+
+        return SuccessResponse.success("내가 작성한 리뷰 조회 성공!", myReceiveReviews);
     }
 }
