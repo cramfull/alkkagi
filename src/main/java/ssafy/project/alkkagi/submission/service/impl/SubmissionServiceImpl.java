@@ -43,7 +43,17 @@ public class SubmissionServiceImpl implements SubmissionService {
     @Override
     public void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto dto) {
 
-        // 유효성 검사 음 ㅇ믕므 ㅇ믕ㅁ팻쓰
+        // [Step 1] 상태 확인 (제출 기록을 넣기 전에 수행해야 '이번 제출'이 포함되지 않음)
+
+        // 1. 참여자 수 증가 여부: 이 유저가 이 문제에 대해 제출한 기록이 아예 없는가?
+        boolean isFirstTimeUser = !submissionMapper.existsByUserIdAndCampaignProblemId(userId, campaignProblemId);
+
+        // 2. 정답자 수 증가 여부:
+        //    - 이번 제출이 정답(true)이고,
+        //    - 기존에 이 유저가 이 문제를 맞춘 기록이 없는가?
+        boolean isFirstSuccess = dto.getIsSuccess() && !submissionMapper.existsSuccessByUserIdAndCampaignProblemId(userId, campaignProblemId);
+
+        // [Step 2] S3 업로드 및 제출 데이터 저장 (기존 로직)
         String codeUrl = s3Service.uploadText(userId, dto.getCode());
 
         Submission submission = Submission.builder()
@@ -62,22 +72,27 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         submissionMapper.createSubmission(submission);
 
-        List<String> inputNames = dto.getAlgorithmList();  // ["수학", "구현"]
-
+        // [Step 3] 알고리즘 리스트 저장 (기존 로직)
+        List<String> inputNames = dto.getAlgorithmList();
         if(inputNames != null && !inputNames.isEmpty()) {
-
-            // 이름 리스트로 DB에 있는 알고리즘 객체들을 조회  [{id:1, name:BFS}, {id:5, name:DP}]
             List<Algorithm> foundAlgorithms = algorithmMapper.getAlgorithm(inputNames);
-
             if(!foundAlgorithms.isEmpty()) {
                 List<Long> algorithmIds = foundAlgorithms.stream()
                         .map(Algorithm::getId)
                         .collect(Collectors.toUnmodifiableList());
-
                 submissionMapper.insertSubmissionAlgorithms(submission.getId(), algorithmIds);
             }
         }
 
+        // [Step 4] 카운트 업데이트 실행
+        submissionMapper.updateCampaignProblemCounters(
+                dto.getIsSuccess(),
+                userId,
+                campaignProblemId,
+                true,             // submissionCount는 제출할 때마다 무조건 증가
+                isFirstTimeUser,  // 이 유저가 생전 처음 이 문제에 발을 들였다면 참여자 수 +1
+                isFirstSuccess    // 이 유저가 처음으로 정답을 맞췄다면 성공자 수 +1
+        );
     }
 
     @Override

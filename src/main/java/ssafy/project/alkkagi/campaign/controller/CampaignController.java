@@ -124,7 +124,7 @@ public class CampaignController {
             @PathVariable Long campaignId,
             @RequestParam(value = "sortBy", defaultValue = "startDate") String sortBy,
             @RequestParam(value = "sortDirection", defaultValue = "ASC") String sortDirection,
-            @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+            @RequestParam(value = "limit", defaultValue = "40") Integer limit,
             @RequestParam(value = "offset", defaultValue = "0") Integer offset
     ) {
         PageRequestDto pageRequestDto = PageRequestDto.builder().limit(limit).offset(offset)

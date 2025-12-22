@@ -37,4 +37,18 @@
         WHERE id = #{id}
     </select>
 
+    <update id="updateUserInfo" parameterType="ssafy.project.alkkagi.user.entity.User">
+        UPDATE users
+        SET nickname = #{nickname},
+        description = #{description},
+        modified_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProfileImage">
+        UPDATE users
+        SET profile_image = #{profileImage},
+        modified_at = NOW()
+        WHERE id = #{id}
+    </update>
 </mapper>

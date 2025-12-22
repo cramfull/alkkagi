@@ -291,4 +291,30 @@
         WHERE rm.reviewer_id = #{userId}
           AND s.campaign_problem_id = #{campaignProblemId}
     </select>
+
+
+    <select id="existsByUserIdAndCampaignProblemId" resultType="boolean">
+        SELECT EXISTS (
+        SELECT 1 FROM submissions
+        WHERE user_id = #{userId} AND campaign_problem_id = #{campaignProblemId}
+        )
+    </select>
+
+    <select id="existsSuccessByUserIdAndCampaignProblemId" resultType="boolean">
+        SELECT EXISTS (
+        SELECT 1 FROM submissions
+        WHERE user_id = #{userId}
+        AND campaign_problem_id = #{campaignProblemId}
+        AND is_success = true
+        )
+    </select>
+
+    <update id="updateCampaignProblemCounters">
+        UPDATE campaigns_problems
+        SET
+        submission_count = submission_count + <if test="incSubmission">1</if><if test="!incSubmission">0</if>,
+        participant_count = participant_count + <if test="incParticipant">1</if><if test="!incParticipant">0</if>,
+        solved_count = solved_count + <if test="incSolved">1</if><if test="!incSolved">0</if>
+        WHERE id = #{id}
+    </update>
 </mapper>
