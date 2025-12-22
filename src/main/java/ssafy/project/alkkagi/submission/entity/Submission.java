@@ -24,7 +24,8 @@ public class Submission {
 
     private Boolean isSuccess;
 
-    private Long viewCount;
+    @Builder.Default
+    private Long viewCount = 0L;
 
     private LocalDateTime createdAt;
 
@@ -32,6 +33,6 @@ public class Submission {
 
     private Long userId;
 
-    private Long programProblemId;
+    private Long campaignProblemId;
 
 }

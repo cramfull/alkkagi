@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.review.repository.ReviewMapper">
+    
+<!--    <select id="findAllReviewsInSubmission" parameterType="Long" resultType="ssafy.project.alkkagi.review.entity.Review">-->
+<!--        SELECT * FROM reviews-->
+<!--        WHERE submission_id = #{submissionId}-->
+<!--        ORDER BY-->
+<!--            COALESCE(parent_review_id, id) ASC,-->
+<!--            created_at ASC-->
+<!--    </select>-->
+
+    <select id="findAllReviewsInSubmission" parameterType="Long" resultType="ssafy.project.alkkagi.review.dto.response.ReviewResponseDto">
+        SELECT
+        r.id,
+        r.content,
+        r.code_line as codeLine,
+        r.like_count as likeCount,
+        r.created_at as createdAt,
+        r.modified_at as modifiedAt,
+        r.user_id as userId,
+        r.submission_id as submissionId,
+        r.parent_review_id as parentReviewId,
+        u.nickname,
+        u.profile_image as profileImage
+        FROM reviews r
+        JOIN users u ON r.user_id = u.id
+        WHERE r.submission_id = #{submissionId}
+        ORDER BY
+        COALESCE(r.parent_review_id, r.id) ASC,
+        r.created_at ASC
+    </select>
+
+    <insert id="createReview" parameterType="ssafy.project.alkkagi.review.entity.Review"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO
+        reviews (content, code_line, like_count, created_at, modified_at, user_id, submission_id, parent_review_id)
+        VALUES
+        (#{content}, #{codeLine}, #{likeCount}, #{createdAt}, #{modifiedAt}, #{userId}, #{submissionId},
+        #{parentReviewId})
+    </insert>
+
+    <select id="canUserReview" resultType="boolean">
+        SELECT COUNT(*)
+        FROM campaigns_users cu
+        INNER JOIN campaigns_problems cp ON cu.campaign_id = cp.campaign_id
+        INNER JOIN submissions s ON cp.id = s.campaign_problem_id
+        WHERE s.id = #{submissionId} AND cu.user_id = #{userId} AND cu.campaign_user_status = 'ACTIVE'
+    </select>
+
+    <select id="findById" parameterType="Long" resultType="ssafy.project.alkkagi.review.entity.Review">
+        SELECT * FROM reviews WHERE id = #{id}
+    </select>
+
+    <update id="updateReview" parameterType="ssafy.project.alkkagi.review.entity.Review">
+        UPDATE reviews
+        SET
+        content = #{content},
+        code_line = #{codeLine},
+        modified_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteReview" parameterType="Long">
+        DELETE
+        FROM reviews
+        WHERE id = #{id}
+    </delete>
+
+    <select id="existsReviewLikeUser" resultType="boolean">
+        SELECT COUNT(*)
+        FROM review_reactions
+        WHERE user_id = #{userId}
+        AND review_id = #{reviewId}
+    </select>
+
+    <insert id="insertReviewReaction" parameterType="Long">
+        INSERT INTO review_reactions (user_id, review_id)
+        VALUES (#{userId}, #{reviewId})
+    </insert>
+
+    <delete id="deleteReviewReaction" parameterType="Long">
+        DELETE
+        FROM review_reactions
+        WHERE user_id = #{userId} AND review_id = #{reviewId}
+    </delete>
+
+    <update id="increaseLikeCount">
+        UPDATE reviews
+        SET like_count = like_count + 1
+        WHERE id = #{reviewId}
+    </update>
+
+    <update id="decreaseLikeCount">
+        UPDATE reviews
+        SET like_count = like_count - 1
+        WHERE id = #{reviewId} AND like_count > 0
+    </update>
+
+
+
+</mapper>

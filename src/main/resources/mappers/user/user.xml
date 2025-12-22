@@ -13,5 +13,42 @@
     <select id="findByEmail" parameterType="String" resultType="ssafy.project.alkkagi.user.entity.User">
         SELECT * FROM users WHERE email = #{email}
     </select>
+    
+    <select id="existsByEmail" parameterType="String" resultType="boolean">
+        SELECT COUNT(*) FROM users WHERE email = #{email}
+    </select>
 
+    <select id="existsByNickname" parameterType="String" resultType="boolean">
+        SELECT COUNT(*) FROM users WHERE nickname = #{nickname}
+    </select>
+
+    <select id="findById" parameterType="Long" resultType="ssafy.project.alkkagi.user.entity.User">
+        SELECT * FROM users WHERE id = #{id}
+    </select>
+
+    <select id="findByEmailContainingIgnoreCase" parameterType="ssafy.project.alkkagi.user.entity.User">
+        SELECT * FROM users
+        WHERE UPPER(email) LIKE CONCAT('%', UPPER(#{content}), '%')
+    </select>
+
+    <select id="findUserRoleById" parameterType="Long" resultType="ssafy.project.alkkagi.user.entity.UserRole">
+        SELECT user_role
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <update id="updateUserInfo" parameterType="ssafy.project.alkkagi.user.entity.User">
+        UPDATE users
+        SET nickname = #{nickname},
+        description = #{description},
+        modified_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <update id="updateProfileImage">
+        UPDATE users
+        SET profile_image = #{profileImage},
+        modified_at = NOW()
+        WHERE id = #{id}
+    </update>
 </mapper>

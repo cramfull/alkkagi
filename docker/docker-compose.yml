@@ -1,0 +1,62 @@
+version: '3'
+services:
+  # 1. Elasticsearch
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.10
+    container_name: elasticsearch
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+    ports:
+      - "9200:9200"
+    networks:
+      - elk
+
+  # 2. Kibana
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.10
+    container_name: kibana
+    ports:
+      - "5601:5601"
+    depends_on:
+      - elasticsearch
+    networks:
+      - elk
+
+  # 3. APM Server
+  apm-server:
+    image: docker.elastic.co/apm/apm-server:7.17.10
+    container_name: apm-server
+    command: >
+      apm-server -e
+        -E output.elasticsearch.hosts=["elasticsearch:9200"]
+        -E apm-server.kibana.enabled=true
+        -E apm-server.kibana.host="kibana:5601"
+        -E apm-server.host="0.0.0.0:8200"
+    ports:
+      - "8200:8200"
+    depends_on:
+      - elasticsearch
+      - kibana
+    networks:
+      - elk
+
+  # 4. Filebeat (로그 수집)
+  filebeat:
+    image: docker.elastic.co/beats/filebeat:7.17.10
+    container_name: filebeat
+    user: root # 권한 문제 방지를 위해 root로 실행
+    volumes:
+      # (1) 설정 파일 연결
+      - ./filebeat.yml:/usr/share/filebeat/filebeat.yml:ro
+      # (2) Spring 로그 폴더 연결 (중요!)
+      # 로컬의 ../logs 폴더를 컨테이너의 /usr/share/filebeat/target_logs 로 매핑
+      - ../logs:/usr/share/filebeat/target_logs
+    depends_on:
+      - elasticsearch
+    networks:
+      - elk
+
+networks:
+  elk:
+    driver: bridge

@@ -2,6 +2,8 @@ package ssafy.project.alkkagi.user.entity;
 
 import jakarta.annotation.Nullable;
 import lombok.*;
+import ssafy.project.alkkagi.commons.constant.Constant;
+import ssafy.project.alkkagi.user.service.impl.UserServiceImpl;
 
 import java.time.LocalDateTime;
 
@@ -21,7 +23,7 @@ public class User {
     private String description = "안녕하세요!!";
 
     @Builder.Default
-    private String profileImage = "https://s3...png";
+    private String profileImage = Constant.DEFAULT_USER_IMAGE_URL;
 
     private String nickname;
 
@@ -34,5 +36,14 @@ public class User {
 
     @Builder.Default
     private UserStatus userStatus = UserStatus.ACTIVE;
+
+    public void updateUserInfo(String nickname, String description) {
+        this.nickname = nickname;
+        this.description = description;
+    }
+
+    public void updateProfileImage(String profileImage) {
+        this.profileImage = profileImage;
+    }
 
 }

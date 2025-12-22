@@ -1,9 +1,29 @@
 package ssafy.project.alkkagi.user.service;
 
-import ssafy.project.alkkagi.user.dto.request.UserSignupRequest;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.springframework.web.multipart.MultipartFile;
+import ssafy.project.alkkagi.user.dto.request.*;
+import ssafy.project.alkkagi.user.dto.response.*;
 
 public interface UserService {
 
     void signup(UserSignupRequest signupRequest);
+
+    AuthResultDto login(LocalLoginRequestDto dto, HttpServletRequest request, HttpServletResponse response);
+
+    CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto);
+
+    CheckDuplicateNicknameResponseDto isAvailableNickname(CheckDuplicateNicknameRequestDto checkDuplicateNicknameRequestDto);
+
+    UserInfoResponseDto getOneUserInfo(Long userId);
+
+    UpdateUserInfoResponseDto updateUserInfo(Long userId, UpdateUserInfoRequestDto updateUserInfoRequestDto);
+
+    UpdateUserProfileImageResponseDto updateUserProfileImage(Long userId, MultipartFile image);
+
+    UpdateUserProfileImageResponseDto updateDefaultProfileImage(Long userId);
+
+    ListSearchUserResponseDto searchUserListByContent(String content);
 
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.campaign.repository.CampaignUserMapper">
+
+    <insert id="joinCampaign" parameterType="ssafy.project.alkkagi.campaign.entity.CampaignUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO campaigns_users
+            (user_id, campaign_id, campaign_user_status, penalty_count, created_at, modified_at)
+        VALUES
+            (#{userId}, #{campaignId}, #{campaignUserStatus}, #{penaltyCount}, now(), now() )
+    </insert>
+
+    <update id="withdrawCampaign">
+        UPDATE campaigns_users
+        SET
+            campaign_user_status = 'WITHDRAW',
+            modified_at = NOW()
+        WHERE user_id = #{userId}
+            AND campaign_id = #{campaignId}
+    </update>
+
+    <select id="existsByUserIdAndCampaignId" resultType="boolean">
+        SELECT COUNT(*)
+        FROM campaigns_users
+        WHERE user_id = #{userId}
+        AND campaign_id = #{campaignId}
+        AND campaign_user_status = 'ACTIVE'
+    </select>
+
+</mapper>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.submission.repository.ReviewMatchMapper">
+
+  <insert id="saveAll" parameterType="java.util.List">
+    INSERT INTO reviews_matches (
+    is_done,
+    reviewer_id,
+    reviewee_id,
+    reviewee_submission_id
+    )
+    VALUES
+    <foreach collection="list" item="match" separator=",">
+      (
+      COALESCE(#{match.isDone}, 0),
+      #{match.reviewerId},
+      #{match.revieweeId},
+      #{match.revieweeSubmissionId}
+      )
+    </foreach>
+  </insert>
+
+</mapper>

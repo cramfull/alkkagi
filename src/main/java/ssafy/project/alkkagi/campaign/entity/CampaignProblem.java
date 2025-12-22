@@ -20,12 +20,14 @@ public class CampaignProblem {
 
     private Long viewCount;
 
-    private LocalDateTime createdAt;
+    private LocalDateTime startDate;
 
-    private LocalDateTime modifiedAt;
+    private LocalDateTime endDate;
 
-    private Long programId;
+    private Long campaignId;
 
     private Long problemId;
 
+    @Builder.Default
+    private Boolean isMatched = Boolean.FALSE;
 }

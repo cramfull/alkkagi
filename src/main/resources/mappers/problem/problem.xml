@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.problem.repository.ProblemMapper">
+
+  <select id="getProblem" parameterType="Long" resultType="ssafy.project.alkkagi.problem.entity.Problem">
+    select p.id,
+        p.platform_type   as platformType,
+        p.problem_no      as problemNo,
+        p.title,
+        p.difficulty_type as difficultyType,
+        p.problem_link    as problemLink
+    from problems p
+    join campaigns_problems cp
+      on p.id = cp.problem_id
+    where cp.id = #{campaignProblemId}
+  </select>
+
+  <select id="searchProblems">
+    select p.id,
+           p.platform_type   as platformType,
+           p.problem_no      as problemNo,
+           p.title,
+           p.difficulty_type as difficultyType,
+           p.problem_link    as problemLink
+    from problems p
+    where p.platform_type = #{platformType}
+    and REPLACE(p.title, ' ', '') LIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
+  </select>
+
+</mapper>
