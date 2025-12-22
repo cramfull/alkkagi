@@ -4,6 +4,7 @@ import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
 import ssafy.project.alkkagi.review.entity.Review;
@@ -25,4 +26,8 @@ public interface ReviewService {
     ReviewMatchResponseDto getReviewMatches(Long userid, Long campaignProblemId);
 
     PageResponseDto<RequireReviewResponseDto> getRequireReviews(Long userId, PageRequestDto pageRequestDto);
+
+    PageResponseDto<MyReviewResponseDto> getMyReceiveReviews(Long userid, PageRequestDto pageRequestDto);
+
+    PageResponseDto<MyReviewResponseDto> getMyWrittenReviews(Long userId, PageRequestDto pageRequestDto);
 }

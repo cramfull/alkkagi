@@ -214,4 +214,138 @@
           AND rm.is_done = FALSE
     </select>
 
+    <sql id="receivedReviewColumns">
+        r.id            AS reviewId,
+    r.content       AS content,
+    r.like_count    AS likeCount,
+    r.created_at    AS createdAt,
+    r.modified_at   AS modifiedAt,
+
+    -- 작성자(Reviewer) 정보 (users 테이블)
+    u.nickname      AS nickname,
+
+    -- 캠페인 및 문제 정보
+    c.title             AS campaignTitle,
+
+    s.id                AS submissionId,
+
+    p.title             AS problemTitle,
+    p.platform_type     AS problemPlatform,
+    p.difficulty_type   AS problemDifficulty,
+    p.problem_no        AS problemNo
+    </sql>
+
+    <sql id="receivedReviewJoins">
+        FROM reviews r
+    -- 1. 리뷰가 달린 제출물(Submission)과 직접 조인
+    JOIN submissions s ON r.submission_id = s.id
+
+    -- 2. 리뷰 작성자(Reviewer) 조인 (reviews 테이블의 user_id가 작성자라고 가정)
+    JOIN users u ON r.user_id = u.id
+
+    -- 3. 제출물과 연결된 캠페인/문제 정보 조인
+    JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+    JOIN campaigns c ON cp.campaign_id = c.id
+    JOIN problems p ON cp.problem_id = p.id
+
+    WHERE s.user_id = #{userId}      -- 내 제출물에 달린 리뷰여야 함
+        AND r.user_id != #{userId}     -- 작성자가 '나'인 경우(자문자답/대댓글)는 제외
+    </sql>
+
+    <select id="findReceivedReviews" resultType="ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto">
+        SELECT
+        <include refid="receivedReviewColumns"/>
+        <include refid="receivedReviewJoins"/>
+
+        <choose>
+            <when test="pageRequest.sortBy == 'likeCount'">
+                ORDER BY r.like_count
+            </when>
+            <otherwise>
+                ORDER BY r.created_at
+            </otherwise>
+        </choose>
+
+        <if test="pageRequest.sortDirection != null and pageRequest.sortDirection.equalsIgnoreCase('asc')">
+            ASC
+        </if>
+        <if test="pageRequest.sortDirection == null or pageRequest.sortDirection.equalsIgnoreCase('desc')">
+            DESC
+        </if>
+
+        LIMIT #{pageRequest.limit} OFFSET #{pageRequest.offset}
+    </select>
+
+    <select id="countReceivedReviews" resultType="long">
+        SELECT COUNT(*)
+        <include refid="receivedReviewJoins"/>
+    </select>
+
+
+    <sql id="writtenReviewColumns">
+        r.id            AS reviewId,
+        r.content       AS content,
+        r.like_count    AS likeCount,
+        r.created_at    AS createdAt,
+        r.modified_at   AS modifiedAt,
+
+        -- 닉네임: 내 리뷰를 받은 사람 (제출물의 주인)
+        u.nickname      AS nickname,
+
+        -- 캠페인 및 제출 정보
+        c.title         AS campaignTitle,
+        s.id            AS submissionId,
+
+        -- 문제 정보
+        p.title             AS problemTitle,
+        p.platform_type     AS problemPlatform,
+        p.difficulty_type   AS problemDifficulty,
+        p.problem_no        AS problemNo
+    </sql>
+
+    <sql id="writtenReviewJoins">
+        FROM reviews r
+        -- 1. 리뷰 대상 제출물 조인
+        JOIN submissions s ON r.submission_id = s.id
+
+        -- 2. 제출물의 주인(Reviewee) 조인 -> 닉네임 표시용
+        JOIN users u ON s.user_id = u.id
+
+        -- 3. 캠페인/문제 정보 조인
+        JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+        JOIN campaigns c ON cp.campaign_id = c.id
+        JOIN problems p ON cp.problem_id = p.id
+
+        -- 조건: 리뷰 작성자가 '나(userId)'인 경우
+        WHERE r.user_id = #{userId}
+    </sql>
+
+    <select id="findWrittenReviews" resultType="ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto">
+        SELECT
+        <include refid="writtenReviewColumns"/>
+        <include refid="writtenReviewJoins"/>
+
+        <choose>
+            <when test="pageRequest.sortBy == 'likeCount'">
+                ORDER BY r.like_count
+            </when>
+            <otherwise>
+                ORDER BY r.created_at
+            </otherwise>
+        </choose>
+
+        <if test="pageRequest.sortDirection != null and pageRequest.sortDirection.equalsIgnoreCase('asc')">
+            ASC
+        </if>
+        <if test="pageRequest.sortDirection == null or pageRequest.sortDirection.equalsIgnoreCase('desc')">
+            DESC
+        </if>
+
+        LIMIT #{pageRequest.limit} OFFSET #{pageRequest.offset}
+    </select>
+
+    <select id="countWrittenReviews" resultType="long">
+        SELECT COUNT(*)
+        <include refid="writtenReviewJoins"/>
+    </select>
 </mapper>
