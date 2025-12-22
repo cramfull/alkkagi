@@ -10,6 +10,8 @@ public interface UserService {
 
     void signup(UserSignupRequest signupRequest);
 
+    void logout(Long userId);
+
     AuthResultDto login(LocalLoginRequestDto dto, HttpServletRequest request, HttpServletResponse response);
 
     CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto);

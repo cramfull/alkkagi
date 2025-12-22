@@ -12,6 +12,8 @@ import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.user.dto.request.*;
 import ssafy.project.alkkagi.user.dto.response.*;
 import ssafy.project.alkkagi.user.service.UserService;
+import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
+import ssafy.project.alkkagi.user.service.security.CookieUtils;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
 @RestController
@@ -20,6 +22,7 @@ import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 public class UserController {
 
     private final UserService userService;
+    private final JwtTokenProvider jwtTokenProvider;
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
@@ -33,7 +36,18 @@ public class UserController {
     public SuccessResponse login(@RequestBody LocalLoginRequestDto requestDto, HttpServletRequest request, HttpServletResponse response) {
         AuthResultDto authResultDto = userService.login(requestDto, request, response);
         response.setHeader("Authorization", authResultDto.getAccessToken());
+        CookieUtils.deleteTokenCookie(response); // 이미 RT 쿠키가 존재한다면 삭제
+        CookieUtils.addTokenCookie(response, "refreshToken", authResultDto.getRefreshToken(), jwtTokenProvider.getRefreshTokenValidTime());
+
         return SuccessResponse.success("로그인에 성공했습니다.", authResultDto.getLocalLoginResponseDto());
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse logout(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
+        userService.logout(userId);
+        return SuccessResponse.success("로그웃에 성공했습니다.", null);
     }
 
     @PostMapping("/check/emails")
