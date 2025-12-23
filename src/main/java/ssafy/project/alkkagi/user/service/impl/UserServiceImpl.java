@@ -4,6 +4,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -24,6 +26,7 @@ import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 import ssafy.project.alkkagi.user.service.jwt.RedisJwtService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
+import java.time.Duration;
 import java.util.List;
 
 @Service
@@ -38,21 +41,30 @@ public class UserServiceImpl implements UserService {
     private final AuthenticationManager authenticationManager;
     private final S3Service s3Service;
     private final RedisJwtService redisJwtService;
+    private final MailService mailService;
+    private final RedisTemplate<String, String> redisTemplate;
+
 
     @Override
     public void signup(UserSignupRequest signupRequest) {
-        if (userMapper.findByEmail(signupRequest.getEmail()).isPresent()) {
-            throw new RuntimeException("이미 존재하는 이메일입니다.");
+        // [추가] Redis에서 인증번호 확인
+        String savedCode = redisTemplate.opsForValue().get("EMAIL:" + signupRequest.getEmail());
+
+        if (savedCode == null) {
+            throw new CustomException("인증번호가 만료되었거나 발송되지 않았습니다.", ErrorCode.UNAUTHORIZED);
+        }
+        if (!savedCode.equals(signupRequest.getAuthCode())) {
+            throw new CustomException("인증번호가 일치하지 않습니다.", ErrorCode.UNAUTHORIZED);
         }
 
+        // 기존 중복 체크 및 저장 로직
         String encryptedPassword = passwordEncoder.encode(signupRequest.getPassword());
-
         User user = signupRequest.toEntity(encryptedPassword);
-
-        // 4. DB 저장
         userMapper.signup(user);
-    }
 
+        // 성공 시 인증번호 삭제
+        redisTemplate.delete("EMAIL:" + signupRequest.getEmail());
+    }
     @Override
     public void logout(Long userId) {
         redisJwtService.delete(userId);
@@ -200,6 +212,24 @@ public class UserServiceImpl implements UserService {
     public UserTierResponseDto getUserTier(Long userId) {
         Long totalScore = userMapper.calculateUserTierScore(userId);
         return new UserTierResponseDto(userId, totalScore);
+    }
+
+    @Override
+    public void sendCodeToEmail(String email) {
+        if (userMapper.findByEmail(email).isPresent()) {
+            throw new CustomException("이미 존재하는 이메일입니다.", ErrorCode.UNAUTHORIZED);
+        }
+
+        String authCode = String.valueOf((int)(Math.random() * 899999) + 100000);
+
+        redisTemplate.opsForValue().set(
+                "EMAIL:" + email,
+                authCode,
+                Duration.ofSeconds(Constant.AUTH_CODE_EXPIRATION)
+        );
+
+        // [수정된 부분] MailService의 파라미터에 맞춰 호출
+        mailService.sendEmail(email, "[Alkkagi] 회원가입 이메일 인증번호입니다.", authCode);
     }
 
 
