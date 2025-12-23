@@ -22,7 +22,7 @@ public class ReviewMatchScheduler {
      * 1분마다 실행되어 매칭 시기가 도래한 캠페인을 확인
      * (cron = "초 분 시 일 월 요일")
      */
-    @Scheduled(fixedDelay = 30000)
+    @Scheduled(fixedDelay = 36000000)
     public void runMatchScheduler() {
         // 1. 매칭 대상 조회 (end_date가 지났고, is_matched가 false인 건)
         List<CampaignProblem> targets = campaignProblemMapper.findPendingMatches();
