@@ -31,6 +31,7 @@ public class NotificationController {
     // SSE 연결을 위해 TEXT_EVENT_STREAM_VALUE로 설정해야함
     @GetMapping(value = "/subscribe", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
     public SseEmitter subscribe(@AuthenticationPrincipal CustomUserDetails userDetails) {
+        log.info(String.valueOf(userDetails.getUserId()));
         return notificationService.subscribe(userDetails.getUserId());
     }
 

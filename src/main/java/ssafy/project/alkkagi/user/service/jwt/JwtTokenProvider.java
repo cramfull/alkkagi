@@ -129,15 +129,29 @@ public class JwtTokenProvider {
 
     public String getIpFromRequest(HttpServletRequest request) {
         String ipAddress = request.getHeader("X-Forwarded-For");
+
+        // X-Forwarded-For 헤더가 있는 경우
+        if (ipAddress != null && !ipAddress.isEmpty() && !"unknown".equalsIgnoreCase(ipAddress)) {
+            // [수정 포인트] 쉼표로 구분된 IP 리스트 중 첫 번째(클라이언트 진짜 IP)만 추출
+            if (ipAddress.contains(",")) {
+                return ipAddress.split(",")[0].trim();
+            }
+            return ipAddress.trim();
+        }
+
+        // XFF가 없는 경우 다른 프록시 헤더 확인
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("Proxy-Client-IP");
         }
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getHeader("WL-Proxy-Client-IP");
         }
+
+        // 모든 헤더가 없으면 최종적으로 RemoteAddr 확인
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getRemoteAddr();
         }
+
         return ipAddress;
     }
 

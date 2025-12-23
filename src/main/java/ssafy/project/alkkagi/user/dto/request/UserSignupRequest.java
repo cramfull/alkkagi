@@ -12,6 +12,7 @@ public class UserSignupRequest {
     private String email;
     private String password;
     private String nickname;
+    private String authCode;
 
     // DTO -> Entity 변환 메서드 (빌더 패턴 활용)
     public User toEntity(String encryptedPassword) {

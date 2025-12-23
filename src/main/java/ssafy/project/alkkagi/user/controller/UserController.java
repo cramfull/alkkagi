@@ -16,6 +16,8 @@ import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 import ssafy.project.alkkagi.user.service.security.CookieUtils;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
@@ -31,6 +33,13 @@ public class UserController {
         return ResponseEntity.status(HttpStatus.CREATED).body("회원가입 성공");
     }
 
+    @PostMapping("/email-verification/send")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<String> sendEmailCode(@RequestBody Map<String, String> request) {
+        userService.sendCodeToEmail(request.get("email"));
+        return ResponseEntity.ok("인증번호가 발송되었습니다.");
+    }
+
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse login(@RequestBody LocalLoginRequestDto requestDto, HttpServletRequest request, HttpServletResponse response) {
@@ -44,9 +53,10 @@ public class UserController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.OK)
-    public SuccessResponse logout(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+    public SuccessResponse logout(@AuthenticationPrincipal CustomUserDetails customUserDetails, HttpServletResponse response) {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         userService.logout(userId);
+        CookieUtils.deleteTokenCookie(response);
         return SuccessResponse.success("로그웃에 성공했습니다.", null);
     }
 
