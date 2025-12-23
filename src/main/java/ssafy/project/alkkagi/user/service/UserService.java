@@ -28,4 +28,5 @@ public interface UserService {
 
     ListSearchUserResponseDto searchUserListByContent(String content);
 
+    UserTierResponseDto getUserTier(Long userId);
 }
