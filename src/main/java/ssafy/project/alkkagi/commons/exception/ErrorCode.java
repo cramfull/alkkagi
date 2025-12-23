@@ -166,6 +166,10 @@ public enum ErrorCode {
     CAMPAIGN_ALREADY_EXISTS(HttpStatus.CONFLICT, "CAMPAIGN_ALREADY_EXISTS"),
 
     /**
+     * 참여하지 않은 캠페인인 경우
+     */
+    CAMPAIGN_USER_NOT_FOUND(HttpStatus.BAD_REQUEST, "CAMPAIGN_USER_NOT_FOUND"),
+    /**
      * 캠페인 문제 조회 실패
      */
     CAMPAIGN_PROBLEM_NOT_FOUND(HttpStatus.BAD_REQUEST, "CAMPAIGN_PROBLEM_NOT_FOUND"),

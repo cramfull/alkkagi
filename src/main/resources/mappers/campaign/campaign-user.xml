@@ -26,7 +26,42 @@
         FROM campaigns_users
         WHERE user_id = #{userId}
         AND campaign_id = #{campaignId}
-        AND campaign_user_status = 'ACTIVE'
+    </select>
+
+    <select id="findNoShowUsersByProblemId" resultType="ssafy.project.alkkagi.campaign.entity.CampaignUser">
+        SELECT
+            cu.id,
+            cu.user_id,
+            cu.campaign_id,
+            cu.penalty_count,
+            cu.campaign_user_status
+        FROM campaigns_users cu
+                 JOIN campaigns_problems cp ON cu.campaign_id = cp.campaign_id
+        WHERE cp.id = #{campaignProblemId}
+          AND cu.campaign_user_status != 'FORBIDDEN'  AND cu.user_id NOT IN (
+              SELECT s.user_id
+              FROM submissions s
+              WHERE s.campaign_problem_id = #{campaignProblemId}
+            )
+    </select>
+
+    <update id="updatePenaltyAndStatus">
+        UPDATE campaigns_users
+        SET
+            penalty_count = penalty_count + 1,
+            campaign_user_status = CASE
+                                       WHEN (penalty_count + 1) >= 2 THEN 'FORBIDDEN'
+                                       ELSE campaign_user_status
+                END
+        WHERE user_id = #{userId}
+          AND campaign_id = #{campaignId}
+    </update>
+
+    <select id="getCampaignUserStatus">
+        SELECT cu.campaign_user_status
+        FROM campaigns_users cu
+        WHERE cu.campaign_id = #{campaignId}
+        AND cu.user_id = #{userId}
     </select>
 
 </mapper>

@@ -26,10 +26,43 @@ public class ReviewMatchRanker {
     private static final double WEIGHT_EXEC_TIME = 1.0;
     private static final double WEIGHT_MEMORY = 1.0;
     private static final double WEIGHT_VIEW_COUNT = 2.0;
-    private static final double WEIGHT_REVIEW_COUNT = 3.0;
-    private static final double WEIGHT_REQUIRE_REVIEW_COUNT = 5.0;
+    private static final double WEIGHT_REVIEW_COUNT = 50.0;
+    private static final double WEIGHT_REQUIRE_REVIEW_COUNT = 50.0;
 
     public List<Submission> rankReviewerCandidates(
+        Submission subjectSubmission,
+        List<Algorithm> subjectAlgorithms,
+        List<ReviewCandidateQueryDto> candidateList
+    ) {
+        List<ScoredSubmission> scoredSubmissionList = calculateScores(subjectSubmission, subjectAlgorithms, candidateList);
+
+        return scoredSubmissionList.stream()
+            .sorted((a, b) -> Double.compare(b.getTotalScore(), a.getTotalScore()))
+            .map(ScoredSubmission::getSubmission)
+            .collect(Collectors.toList());
+    }
+
+
+     // 정렬 없이 가장 점수가 높은(유사하지 않은) 1명만 반환 (O(N) 최적화)
+    public Submission findBestCandidate(
+        Submission subjectSubmission,
+        List<Algorithm> subjectAlgorithms,
+        List<ReviewCandidateQueryDto> candidateList
+    ) {
+        if (candidateList.isEmpty()) {
+            return null;
+        }
+
+        List<ScoredSubmission> scoredSubmissionList = calculateScores(subjectSubmission, subjectAlgorithms, candidateList);
+
+        return scoredSubmissionList.stream()
+            .max((a, b) -> Double.compare(a.getTotalScore(), b.getTotalScore())) // 점수 높은 순 (오름차순의 Max)
+            .map(ScoredSubmission::getSubmission)
+            .orElse(null);
+    }
+
+
+    private List<ScoredSubmission> calculateScores(
         Submission subjectSubmission,
         List<Algorithm> subjectAlgorithms,
         List<ReviewCandidateQueryDto> candidateList
@@ -48,7 +81,6 @@ public class ReviewMatchRanker {
         long maxRequireReviewCount = Long.MIN_VALUE;
 
         List<ScoredSubmission> scoredSubmissionList = new ArrayList<>(candidateList.size());
-
         Set<Long> subjectAlgorithmIdSet = subjectAlgorithms.stream()
             .map(Algorithm::getId)
             .collect(Collectors.toSet());
@@ -57,18 +89,13 @@ public class ReviewMatchRanker {
             Submission candidateSubmission = candidate.submission();
             List<Long> candidateAlgorithmIdList = candidate.algorithmIdList();
 
-            // 해당 후보 제출의 aging, execTimeDiff, memoryDiff, vieCount 측정
-            long age = Duration.between(candidateSubmission.getCreatedAt(), LocalDateTime.now())
-                .toMillis();
-            long execDiff = Math.abs(
-                subjectSubmission.getExecTime() - candidateSubmission.getExecTime());
-            long memDiff =
-                Math.abs(subjectSubmission.getMemory()) - candidateSubmission.getMemory();
+            long age = Duration.between(candidateSubmission.getCreatedAt(), LocalDateTime.now()).toMillis();
+            long execDiff = Math.abs(subjectSubmission.getExecTime() - candidateSubmission.getExecTime());
+            long memDiff = Math.abs(subjectSubmission.getMemory()) - candidateSubmission.getMemory();
             long viewCount = candidateSubmission.getViewCount();
             long reviewCount = candidate.reviewCount();
             long requireReviewCount = candidate.requireReviewCount();
 
-            // 가중치 계산을 위한 정규 분포용 지표
             minAge = Math.min(minAge, age);
             maxAge = Math.max(maxAge, age);
             minExecDiff = Math.min(minExecDiff, execDiff);
@@ -96,7 +123,6 @@ public class ReviewMatchRanker {
             );
         }
 
-        // score 계산
         for (ScoredSubmission scoredSubmission : scoredSubmissionList) {
             scoredSubmission.computeTotalScore(subjectSubmission, subjectAlgorithmIdSet, minAge,
                 maxAge, maxExecDiff, maxMemDiff, minVieCount,
@@ -104,17 +130,10 @@ public class ReviewMatchRanker {
                 maxRequireReviewCount);
         }
 
-        // score 기준 정렬
-        return scoredSubmissionList.stream()
-            .sorted((a, b) -> Double.compare(b.getTotalScore(), a.getTotalScore()))
-            .map(ScoredSubmission::getSubmission)
-            .collect(Collectors.toList());
+        return scoredSubmissionList;
     }
 
 
-    /**
-     * 리뷰 매칭 후보군의 score 정보 객체
-     */
     @Getter
     @Builder
     @RequiredArgsConstructor
@@ -146,27 +165,14 @@ public class ReviewMatchRanker {
             long minRequireReviewCount,
             long maxRequireReviewCount
         ) {
-            // score 계산 부분
-            // [최신 제출 = 0 ~ 오래된 제출 = 1]
             double ageScore = normalize(this.age, minAge, maxAge);
-            // [성공&성공 || 실패&실패 = 0 ~ 성공&실패 = 1]
-            double isSuccessScore =
-                getIsSuccessDiff(subjectSubmission, this.submission) ? 1.0 : 0.0;
-            // [유사시 = 0 ~ 상이시 = 1]
+            double isSuccessScore = getIsSuccessDiff(subjectSubmission, this.submission) ? 1.0 : 0.0;
             double algoDiffScore = getAlgoDiff(subjectAlgorithms);
-            // [유사시 = 0 ~ 상이시 = 1]
-            double execTimeScore =
-                (maxExecDiff == 0L) ? 0.0 : (double) execDiff / (double) maxExecDiff;
-            // [유사시 = 0 ~ 상이시 = 1]
-            double memoryScore =
-                (maxMemDiff == 0L) ? 0.0 : (double) memDiff / (double) maxMemDiff;
-            // [높으면 = 0 ~ 낮으면 = 1]
+            double execTimeScore = (maxExecDiff == 0L) ? 0.0 : (double) execDiff / (double) maxExecDiff;
+            double memoryScore = (maxMemDiff == 0L) ? 0.0 : (double) memDiff / (double) maxMemDiff;
             double viewCountScore = 1.0 - normalize(viewCount, minViewCount, maxViewCount);
-            // [높으면 = 0 ~ 낮으면 = 1]
             double reviewCountScore = 1.0 - normalize(reviewCount, minReviewCount, maxReviewCount);
-            // [높으면 = 0 ~ 낮으면 = 1]
-            double requireReviewCountScore =
-                1.0 - normalize(requireReviewCount, minRequireReviewCount, maxRequireReviewCount);
+            double requireReviewCountScore = 1.0 - normalize(requireReviewCount, minRequireReviewCount, maxRequireReviewCount);
 
             this.totalScore =
                 WEIGHT_AGING * ageScore
@@ -179,9 +185,6 @@ public class ReviewMatchRanker {
                     + WEIGHT_REQUIRE_REVIEW_COUNT * requireReviewCountScore;
         }
 
-        // 각 개체의 option 들을 0~1 사이로 정규화 시킴
-
-        // 제출 기준 [최신순, 조회수높은순, 리뷰많은순, 요구된 리뷰 많은순  0 ~ 1]
         private double normalize(long value, long minValue, long maxValue) {
             if (maxValue == minValue) {
                 return 0.5;
@@ -189,9 +192,7 @@ public class ReviewMatchRanker {
             return (double) (value - minValue) / (double) (maxValue - minValue);
         }
 
-        // 제출 성공여부 기준 [성공&성공 || 실패&실패 = 0 ~ 성공&실패 = 1]
-        private boolean getIsSuccessDiff(Submission subjectSubmission,
-            Submission candidateSubmission) {
+        private boolean getIsSuccessDiff(Submission subjectSubmission, Submission candidateSubmission) {
             Boolean subjectIsSuccess = subjectSubmission.getIsSuccess();
             Boolean candidateIsSuccess = candidateSubmission.getIsSuccess();
 
@@ -201,10 +202,7 @@ public class ReviewMatchRanker {
             return !subjectIsSuccess.equals(candidateIsSuccess);
         }
 
-        // 제출 알고리즘 유사도 기준 [유사시 = 0 ~ 상이시 = 1]
-        private double getAlgoDiff(
-            Set<Long> subjectAlgorithms
-        ) {
+        private double getAlgoDiff(Set<Long> subjectAlgorithms) {
             Set<Long> union = new HashSet<>(subjectAlgorithms);
             union.addAll(this.candidateAlgorithms);
             if (union.isEmpty()) {

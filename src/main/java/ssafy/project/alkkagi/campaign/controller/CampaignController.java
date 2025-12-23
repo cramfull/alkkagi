@@ -2,6 +2,7 @@ package ssafy.project.alkkagi.campaign.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -9,6 +10,8 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import ssafy.project.alkkagi.campaign.dto.response.CampaignDetailResponseDto;
 import ssafy.project.alkkagi.campaign.entity.Campaign;
+import ssafy.project.alkkagi.campaign.entity.CampaignUserStatus;
+import ssafy.project.alkkagi.campaign.repository.CampaignUserMapper;
 import ssafy.project.alkkagi.campaign.service.CampaignService;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
@@ -146,5 +149,13 @@ public class CampaignController {
         return SuccessResponse.success("캠페인 조회 성공", campaignDetailResponseDto);
     }
 
-
+    @GetMapping("/{campaignId}/users/status")
+    public SuccessResponse getCampaignUserStatus(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("campaignId") Long campaignId) {
+        CampaignUserStatus campaignUserStatus = campaignService.getCampaignUserStatus(
+            customUserDetails.getUserId(), campaignId);
+        return SuccessResponse.success("캠페인 유저 상태 조회 성공.",
+            Map.of("campaignUserStatus", campaignUserStatus));
+    }
 }

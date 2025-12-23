@@ -8,6 +8,7 @@ import ssafy.project.alkkagi.campaign.entity.Campaign;
 import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemDeleteRequestDto;
 import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestDto;
 import java.util.List;
+import ssafy.project.alkkagi.campaign.entity.CampaignUserStatus;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 
@@ -33,4 +34,6 @@ public interface CampaignService {
     PageResponseDto<CampaignProblemResponseDto> getAllCampaignProblems(Long userId, Long campaignId, PageRequestDto pageRequestDto);
 
     CampaignDetailResponseDto getDetailCampaignInfo(Long campaignId, Long userId);
+
+    CampaignUserStatus getCampaignUserStatus(Long userId, Long campaignId);
 }
