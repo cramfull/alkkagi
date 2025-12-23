@@ -21,5 +21,8 @@ public class NotificationPayload {
 
     private Long submissionId;
     private Long reviewId;
+    private Long userId;
+    private Long programId;
+    private Long programProblemId;
     private Long campaignProblemId;
 }
