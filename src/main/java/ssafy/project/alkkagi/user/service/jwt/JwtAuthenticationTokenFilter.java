@@ -61,6 +61,10 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         } catch (Exception e) {
             log.error("JWT Authentication failed: {}", e.getMessage());
             // 필요 시 여기서 401 에러를 직접 응답하거나 context를 비웁니다.
+            if ("text/event-stream".equals(request.getHeader("Accept"))) {
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
         }
 
         filterChain.doFilter(request, response);
