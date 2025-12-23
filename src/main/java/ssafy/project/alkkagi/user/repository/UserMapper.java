@@ -34,4 +34,6 @@ public interface UserMapper {
 
     // 2. 프로필 이미지 수정 (이미지 URL만 변경)
     void updateProfileImage(@Param("id") Long id, @Param("profileImage") String profileImage);
+
+    Long calculateUserTierScore(Long userId);
 }
