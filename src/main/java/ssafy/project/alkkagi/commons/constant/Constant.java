@@ -23,4 +23,6 @@ public class Constant {
     // 초기 제출 viewCount 값
     public static final Long DEFAULT_VIEWCOUNT_VALUE = 0L;
 
+    public static final Long AUTH_CODE_EXPIRATION = 5 * 60L; // 5bun
+
 }

@@ -16,6 +16,8 @@ import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 import ssafy.project.alkkagi.user.service.security.CookieUtils;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
+import java.util.Map;
+
 @RestController
 @RequestMapping("/api/v1/users")
 @RequiredArgsConstructor
@@ -29,6 +31,13 @@ public class UserController {
     public ResponseEntity<String> signup(@RequestBody UserSignupRequest request) {
         userService.signup(request);
         return ResponseEntity.status(HttpStatus.CREATED).body("회원가입 성공");
+    }
+
+    @PostMapping("/email-verification/send")
+    @ResponseStatus(HttpStatus.CREATED)
+    public ResponseEntity<String> sendEmailCode(@RequestBody Map<String, String> request) {
+        userService.sendCodeToEmail(request.get("email"));
+        return ResponseEntity.ok("인증번호가 발송되었습니다.");
     }
 
     @PostMapping("/login")

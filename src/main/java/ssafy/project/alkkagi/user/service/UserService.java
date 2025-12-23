@@ -12,6 +12,8 @@ public interface UserService {
 
     void logout(Long userId);
 
+    void sendCodeToEmail(String email);
+
     AuthResultDto login(LocalLoginRequestDto dto, HttpServletRequest request, HttpServletResponse response);
 
     CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto);
