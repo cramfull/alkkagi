@@ -116,4 +116,12 @@ public class UserController {
         return SuccessResponse.success("유저 조회에 성공했습니다.", listSearchUserResponseDto);
     }
 
+    @GetMapping("/tier")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getUserTier(@AuthenticationPrincipal CustomUserDetails customUserDetails) {
+        Long userId = customUserDetails.getUserId();
+        UserTierResponseDto tierResponseDto = userService.getUserTier(userId);
+        return SuccessResponse.success("유저 점수 조회 성공!", tierResponseDto);
+    }
+
 }

@@ -51,4 +51,22 @@
         modified_at = NOW()
         WHERE id = #{id}
     </update>
+
+    <select id="calculateUserTierScore" resultType="long">
+        SELECT
+        (COUNT(s.id) * 3)
+        +
+        (COALESCE(SUM(CASE WHEN s.is_success = true THEN 1 ELSE 0 END), 0) * 3)
+        +
+        (COALESCE(SUM(s.view_count), 0))
+        +
+        (
+        SELECT COALESCE(COUNT(r.id), 0) * 6
+        FROM reviews r
+        INNER JOIN submissions sub ON r.submission_id = sub.id
+        WHERE sub.user_id = #{userId}
+        )
+        FROM submissions s
+        WHERE s.user_id = #{userId}
+    </select>
 </mapper>

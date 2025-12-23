@@ -196,5 +196,11 @@ public class UserServiceImpl implements UserService {
         return new ListSearchUserResponseDto(users);
     }
 
+    @Override
+    public UserTierResponseDto getUserTier(Long userId) {
+        Long totalScore = userMapper.calculateUserTierScore(userId);
+        return new UserTierResponseDto(userId, totalScore);
+    }
+
 
 }
