@@ -33,6 +33,12 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
     private final RedisJwtService redisJwtService;
 
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+
+        if (request.getMethod().equals("OPTIONS")) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         String authHeader = request.getHeader("Authorization");
         String accessToken = (authHeader != null && authHeader.startsWith("Bearer ")) ? authHeader.substring(7) : null;
         String refreshToken = CookieUtils.getTokenFromCookies("refreshToken", request);
