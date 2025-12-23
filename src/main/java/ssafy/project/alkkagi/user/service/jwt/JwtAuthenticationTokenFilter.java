@@ -32,37 +32,6 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
     private final JwtTokenProvider jwtTokenProvider;
     private final RedisJwtService redisJwtService;
 
-    //    @Override
-//    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-//
-//        log.info("[REQUEST] IP: {} | Method: {} | URI: {}", jwtTokenProvider.getIpFromRequest(request), request.getMethod(), request.getRequestURI());
-//
-//        String authHeader = request.getHeader("Authorization");
-//        String accessToken = null;
-//        String refreshToken = CookieUtils.getTokenFromCookies("refreshToken", request);
-//
-//        if (authHeader != null && authHeader.startsWith("Bearer ")) {
-//            accessToken = authHeader.substring(BEARER_PREFIX_COUNT);
-//        }
-//
-//        try {
-//            if (accessToken != null) {
-//                jwtTokenProvider.isValidateToken(accessToken);
-//                authenticateWithAccessToken(accessToken, request);
-//                filterChain.doFilter(request, response);
-//                return;
-//            } else if (refreshToken != null) {
-//                jwtTokenProvider.isValidateToken(refreshToken);
-//                reissueTokens(refreshToken, request, response);
-//                filterChain.doFilter(request, response);
-//                return;
-//            }
-//
-//        } catch (Exception e) {
-//            log.error("JWT Filter Error : {}", e.getMessage());
-//        }
-//        filterChain.doFilter(request, response);
-//    }
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
         String authHeader = request.getHeader("Authorization");
         String accessToken = (authHeader != null && authHeader.startsWith("Bearer ")) ? authHeader.substring(7) : null;
