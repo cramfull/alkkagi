@@ -27,6 +27,7 @@ import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto
 import ssafy.project.alkkagi.submission.entity.Algorithm;
 import ssafy.project.alkkagi.submission.entity.Submission;
 import ssafy.project.alkkagi.submission.repository.AlgorithmMapper;
+import ssafy.project.alkkagi.submission.repository.ReviewMatchMapper;
 import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
 import ssafy.project.alkkagi.user.dto.response.UserInfoResponseDto;
 import ssafy.project.alkkagi.user.entity.User;
@@ -43,6 +44,7 @@ import java.util.stream.Collectors;
 public class ReviewServiceImpl implements ReviewService {
 
     private final ReviewMapper reviewMapper;
+    private final ReviewMatchMapper reviewMatchMapper;
     private final UserMapper userMapper;
     private final CampaignProblemMapper campaignProblemMapper;
     private final SubmissionMapper submissionMapper;
@@ -64,6 +66,9 @@ public class ReviewServiceImpl implements ReviewService {
         if(!isParticipant) {
             throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
         }
+
+        // 요구된 리뷰에 존재한다면 isDone으로 상태 변경
+        reviewMatchMapper.updateIsDone(userId, dto.getSubmissionId());
 
         Review response = Review.builder()
                 .userId(userId)

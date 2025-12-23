@@ -22,4 +22,11 @@
     </foreach>
   </insert>
 
+  <update id="updateIsDone">
+    UPDATE reviews_matches  SET
+      is_done = true
+    WHERE reviewer_id = #{reviewerId}
+      AND reviewee_submission_id = #{targetSubmissionId}
+  </update>
+
 </mapper>

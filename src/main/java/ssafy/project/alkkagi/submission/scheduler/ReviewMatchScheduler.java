@@ -22,27 +22,23 @@ public class ReviewMatchScheduler {
      * 1분마다 실행되어 매칭 시기가 도래한 캠페인을 확인
      * (cron = "초 분 시 일 월 요일")
      */
-    @Scheduled(fixedDelay = 36000000)
+    @Scheduled(fixedDelay = 30000)
     public void runMatchScheduler() {
         // 1. 매칭 대상 조회 (end_date가 지났고, is_matched가 false인 건)
         List<CampaignProblem> targets = campaignProblemMapper.findPendingMatches();
-
         log.info("Found {} campaigns to match.", targets.size());
 
         if (targets.isEmpty()) {
             return;
         }
-
         log.info("Found {} campaigns to match.", targets.size());
 
         for (CampaignProblem cp : targets) {
             try {
                 log.info("Starting review matching for Campaign Problem ID: {}", cp.getId());
 
-                // 2. 매칭 로직 실행 (Service 호출)
-                // (Service 메서드가 campaignId를 받는지 problemId를 받는지에 따라 인자 조절 필요)
-                // 여기서는 cp.getCampaignId()를 넘긴다고 가정합니다.
-                reviewMatchService.matchReviewers(cp.getId());
+                // 2. 매칭 로직 및 패널티 로직 실행
+                reviewMatchService.processDeadline(cp.getId());
 
                 // 3. 매칭 완료 상태 업데이트 (중복 실행 방지)
                 campaignProblemMapper.updateIsMatched(cp.getId());

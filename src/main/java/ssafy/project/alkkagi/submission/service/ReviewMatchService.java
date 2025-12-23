@@ -4,6 +4,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.alkkagi.campaign.entity.CampaignUser;
+import ssafy.project.alkkagi.campaign.repository.CampaignUserMapper;
 import ssafy.project.alkkagi.submission.dto.ReviewCandidateQueryDto;
 import ssafy.project.alkkagi.submission.dto.SubmissionAlgorithmFlatDto;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
@@ -26,9 +28,36 @@ public class ReviewMatchService {
     private final SubmissionMapper submissionMapper;
     private final AlgorithmMapper algorithmMapper;
     private final ReviewMatchMapper reviewMatchMapper;
+    private final CampaignUserMapper campaignUserMapper;
 
     @Transactional
-    public void matchReviewers(Long campaignProblemId) {
+    public void processDeadline(Long campaignProblemId) {
+        log.info("Starting deadline processing for Problem ID: {}", campaignProblemId);
+
+        // 1. 미제출자(No-Show) 페널티 부여
+        handleNoShowUsers(campaignProblemId);
+
+        // 2. 제출자 대상 리뷰 매칭 로직 실행
+        matchReviewers(campaignProblemId);
+    }
+
+    private void handleNoShowUsers(Long campaignProblemId) {
+        List<CampaignUser> noShowUsers = campaignUserMapper.findNoShowUsersByProblemId(campaignProblemId);
+
+        if (noShowUsers.isEmpty()) {
+            log.info("No 'No-Show' users found for Problem ID: {}", campaignProblemId);
+            return;
+        }
+
+        log.info("Found {} no-show users. Applying penalties...", noShowUsers.size());
+
+        for (CampaignUser user : noShowUsers) {
+            campaignUserMapper.updatePenaltyAndStatus(user.getUserId(), user.getCampaignId());
+            log.info("Applied penalty to User ID: {}, Campaign ID: {}", user.getUserId(), user.getCampaignId());
+        }
+    }
+
+    private void matchReviewers(Long campaignProblemId) {
 
         List<Submission> allSubmissions = submissionMapper.findAllLatestByCampaignProblemId(campaignProblemId);
 
@@ -57,6 +86,7 @@ public class ReviewMatchService {
 
             log.info("Processing match for Language: {}, Users: {}", language, groupSubmissions.size());
 
+            // 2명 미만이면 매칭 불가 (1명일 경우)
             if (groupSubmissions.size() < 2) {
                 log.info("Not enough users for language {}. Skipping.", language);
                 continue;
@@ -76,86 +106,82 @@ public class ReviewMatchService {
         int totalUsers = submissions.size();
         List<ReviewMatch> matches = new ArrayList<>();
 
-        Map<Long, Integer> assignedCountMap = new HashMap<>();
-        for (Submission s : submissions) {
-            assignedCountMap.put(s.getId(), 0);
-        }
+        // 1. 인원이 너무 적을 경우 예외 처리
+        if (totalUsers < 2) return matches;
 
-        Collections.shuffle(submissions);
+        // 2. Ranker를 이용하여 '유사도 사슬(Diversity Chain)' 순서로 리스트 재정렬
+        List<Submission> sortedSubmissions = sortSubmissionsBySimilarityChain(submissions, algorithmMap);
+
+        // 3. 원형 매칭 (Circular Matching) 수행
+        // 무조건 2개씩 매칭하되, 인원이 2명뿐이면 1개만 매칭 (1:1 교환)
+        int targetCount = (totalUsers >= 3) ? 2 : 1;
 
         for (int i = 0; i < totalUsers; i++) {
-            Submission reviewer = submissions.get(i);
+            Submission reviewer = sortedSubmissions.get(i);
 
-            int targetCount = 2;
-            if (totalUsers % 2 != 0 && i == totalUsers - 1) {
-                targetCount = 3;
-            }
+            for (int k = 1; k <= targetCount; k++) {
+                // 모듈러 연산(%)으로 리스트 끝에서 앞으로 돌아감
+                int targetIndex = (i + k) % totalUsers;
+                Submission target = sortedSubmissions.get(targetIndex);
 
-            List<ReviewCandidateQueryDto> candidates = new ArrayList<>();
-            for (Submission target : submissions) {
-                if (target.getId().equals(reviewer.getId())) continue;
-
-                long currentAssignedCount = assignedCountMap.get(target.getId());
-
-                candidates.add(new ReviewCandidateQueryDto(
-                    target,
-                    getAlgorithmIds(algorithmMap, target.getId()),
-                    currentAssignedCount,
-                    0L
-                ));
-            }
-
-            List<Submission> rankedTargets = reviewMatchRanker.rankReviewerCandidates(
-                reviewer,
-                algorithmMap.getOrDefault(reviewer.getId(), Collections.emptyList()),
-                candidates
-            );
-
-            List<Submission> selected = pickBestTargets(rankedTargets, assignedCountMap, targetCount);
-
-            for (Submission target : selected) {
-                matches.add(
-                    ReviewMatch.builder()
-                        .isDone(Boolean.FALSE)
-                        .reviewerId(reviewer.getUserId())
-                        .revieweeId(target.getUserId())
-                        .revieweeSubmissionId(target.getId())
-                        .build());
-
-                assignedCountMap.put(target.getId(), assignedCountMap.get(target.getId()) + 1);
+                matches.add(ReviewMatch.builder()
+                    .isDone(Boolean.FALSE)
+                    .reviewerId(reviewer.getUserId())
+                    .revieweeId(target.getUserId())
+                    .revieweeSubmissionId(target.getId())
+                    .build());
             }
         }
 
         return matches;
     }
 
-    private List<Submission> pickBestTargets(
-        List<Submission> rankedTargets,
-        Map<Long, Integer> assignedCountMap,
-        int limit
+    /**
+     * 핵심 로직 부분
+     * Greedy Nearest Neighbor (Chain Sort)
+     * 첫 번째 사람을 기준으로 가장 유사한(점수가 높은) 사람을 찾고,
+     * 그 찾은 사람을 기준으로 다시 가장 유사한 사람을 찾아 꼬리를 물게 됨.
+     * 결과적으로 리스트 상의 인접한 사람들은 서로 리뷰하기 가장 좋은(가장 다른) 대상이 됨.
+     */
+    private List<Submission> sortSubmissionsBySimilarityChain(
+        List<Submission> originalList,
+        Map<Long, List<Algorithm>> algorithmMap
     ) {
-        List<Submission> picked = new ArrayList<>();
+        if (originalList.isEmpty()) return new ArrayList<>();
 
-        for (Submission candidate : rankedTargets) {
-            if (picked.size() >= limit) break;
+        List<Submission> remaining = new ArrayList<>(originalList);
+        List<Submission> chain = new ArrayList<>();
 
-            int currentCount = assignedCountMap.getOrDefault(candidate.getId(), 0);
-            if (currentCount < 2) {
-                picked.add(candidate);
+        Submission current = remaining.remove(0);
+        chain.add(current);
+
+        while (!remaining.isEmpty()) {
+            List<ReviewCandidateQueryDto> candidates = new ArrayList<>();
+            for (Submission target : remaining) {
+                candidates.add(new ReviewCandidateQueryDto(
+                    target,
+                    getAlgorithmIds(algorithmMap, target.getId()),
+                    0L, 0L
+                ));
             }
+
+            Submission bestMatch = reviewMatchRanker.findBestCandidate(
+                current,
+                algorithmMap.getOrDefault(current.getId(), Collections.emptyList()),
+                candidates
+            );
+
+            if (bestMatch == null) {
+                bestMatch = remaining.get(0);
+            }
+
+            chain.add(bestMatch);
+            remaining.remove(bestMatch);
+
+            current = bestMatch;
         }
 
-        if (picked.size() < limit) {
-            for (Submission candidate : rankedTargets) {
-                if (picked.size() >= limit) break;
-
-                if (!picked.contains(candidate)) {
-                    picked.add(candidate);
-                }
-            }
-        }
-
-        return picked;
+        return chain;
     }
 
     private List<Long> getAlgorithmIds(Map<Long, List<Algorithm>> map, Long submissionId) {
