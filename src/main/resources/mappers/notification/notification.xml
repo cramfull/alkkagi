@@ -1,0 +1,78 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+  "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.notification.repository.NotificationMapper">
+
+  <resultMap id="NotificationResultMap" type="ssafy.project.alkkagi.notification.entity.Notification">
+    <id property="id" column="id"/>
+    <result property="receiverId" column="receiver_id"/>
+    <result property="message" column="message"/>
+    <result property="isRead" column="is_read"/>
+    <result property="createdAt" column="created_at"/>
+
+    <result property="notificationPayload" column="notification_payload"
+      typeHandler="ssafy.project.alkkagi.commons.utils.JsonTypeHandler"/>
+
+    <result property="notificationType" column="type_name"/>
+  </resultMap>
+
+  <insert id="save" useGeneratedKeys="true" keyProperty="id"
+    parameterType="ssafy.project.alkkagi.notification.entity.Notification">
+    INSERT INTO notifications (
+      receiver_id,
+      notification_type_id,
+      notification_payload,
+      message,
+      is_read,
+      created_at
+    ) VALUES (
+               #{receiverId},
+
+               (SELECT id FROM notification_types WHERE name = #{notificationType}),
+
+               #{notificationPayload, typeHandler=ssafy.project.alkkagi.commons.utils.JsonTypeHandler},
+               #{message},
+               #{isRead},
+               NOW()
+             )
+  </insert>
+
+  <select id="findAllByUserId" resultMap="NotificationResultMap">
+    SELECT
+      n.id,
+      n.receiver_id,
+      n.notification_payload,
+      n.message,
+      n.is_read,
+      n.created_at,
+      nt.name AS type_name  -- ResultMap의 column="type_name"과 매칭
+    FROM notifications n
+           JOIN notification_types nt ON n.notification_type_id = nt.id
+    WHERE n.receiver_id = #{userId}
+    ORDER BY n.created_at DESC
+  </select>
+
+  <update id="updateIsRead">
+    UPDATE notifications
+    SET is_read = true
+    WHERE id = #{notificationId}
+  </update>
+
+  <select id="countUnreadByUserId" resultType="long">
+    SELECT COUNT(*)
+    FROM notifications
+    WHERE receiver_id = #{userId}
+      AND is_read = false
+  </select>
+
+  <delete id="deleteAllByIdsAndUserId">
+    DELETE FROM notifications
+    WHERE receiver_id = #{userId}
+    AND id IN
+    <foreach item="id" collection="ids" open="(" separator="," close=")">
+      #{id}
+    </foreach>
+  </delete>
+
+</mapper>
