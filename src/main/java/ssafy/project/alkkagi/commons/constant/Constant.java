@@ -2,6 +2,12 @@ package ssafy.project.alkkagi.commons.constant;
 
 public class Constant {
 
+    public static final String SECURITY_WARN_TEMPLATE =
+            "🚨 *비정상적 권한 접근 탐지*\n" +
+                    "> • *User ID*: `%d` (%s)\n" +
+                    "> • *Client IP*: `%s` \n" +
+                    "> • *Action*: `%s 시도`";
+
     // 캠페인 썸네일 기본 이미지 상수
     public static final String DEFAULT_THUMBNAIL_IMAGE_URL = "https://d3ud9ocg2cusae.cloudfront.net/alkkagi/5/28779c64-0787-4a82-b6c1-c02ccf74586c.jpeg";
 
