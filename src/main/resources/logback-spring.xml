@@ -22,8 +22,10 @@
         <username>Spring App</username>
         <layout class="ssafy.project.alkkagi.commons.utils.SlackCustomLayout"/>
 
-        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
             <level>WARN</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
         </filter>
     </appender>
 

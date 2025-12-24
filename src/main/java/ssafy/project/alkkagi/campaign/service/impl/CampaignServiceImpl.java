@@ -34,6 +34,7 @@ import ssafy.project.alkkagi.campaign.dto.request.CampaignProblemsCreateRequestD
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 
 import ssafy.project.alkkagi.user.entity.User;
+import ssafy.project.alkkagi.user.service.impl.SecurityService;
 import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 
 
@@ -49,6 +50,7 @@ public class CampaignServiceImpl implements CampaignService {
     private final S3Service s3Service;
     private final CampaignProblemMapper campaignProblemMapper;
     private final JwtTokenProvider jwtTokenProvider;
+    private final SecurityService securityService;
 
     @Override
     @Transactional(readOnly = true)
@@ -57,10 +59,16 @@ public class CampaignServiceImpl implements CampaignService {
     }
 
     @Override
-    public void createCampaign(Long userId, Campaign campaign, MultipartFile file) {
-        UserRole userRole = userMapper.findUserRoleById(userId);
+    public void createCampaign(Long userId, Campaign campaign, MultipartFile file, HttpServletRequest request) {
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
 
-        if (!userRole.name().equals(UserRole.ADMIN.name())) {
+        if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), jwtTokenProvider.getIpFromRequest(request), "캠페인 생성 비정상 접근"
+            );
+            log.warn(securityWarning);
             throw new CustomException("캠페인 생성은 어드민만 관리할 수 있습니다. 잘못된 접근입니다.", ErrorCode.UNAUTHORIZED);
         }
 
@@ -97,7 +105,7 @@ public class CampaignServiceImpl implements CampaignService {
     }
 
     @Override
-    public void deleteCampaign(Long userId, Long campaignId) {
+    public void deleteCampaign(Long userId, Long campaignId, HttpServletRequest request) {
 
         UserRole userRole = userMapper.findUserRoleById(userId);
 
@@ -164,7 +172,7 @@ public class CampaignServiceImpl implements CampaignService {
         if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
             String securityWarning = String.format(
                     Constant.SECURITY_WARN_TEMPLATE,
-                    userId, user.getNickname(), clientIp, campaignId
+                    userId, user.getNickname(), clientIp, "캠페인 문제 생성 비정상 접근"
             );
             log.warn(securityWarning);
             throw new CustomException(securityWarning, ErrorCode.FORBIDDEN);
@@ -174,11 +182,24 @@ public class CampaignServiceImpl implements CampaignService {
     }
 
     @Override
-    public void deleteCampaignProblems(Long userId, Long campaignId, Long problemId) {
+    public void deleteCampaignProblems(Long userId, Long campaignId, Long problemId, HttpServletRequest request) {
 
-        UserRole userRole = userMapper.findUserRoleById(userId);
-        log.info("userRole : {}", userRole.name());
-        if (!userRole.name().equals(UserRole.ADMIN.name())) {
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
+        if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
+            String ip = jwtTokenProvider.getIpFromRequest(request);
+            String reason = "캠페인 문제 삭제 비정상 접근";
+
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            // [추가] 잘못된 접근 기록
+            securityService.recordFailedAccess(userId, ip, reason);
+
             throw new CustomException("오직 ADMIN 권한만 사용할 수 있습니다.", ErrorCode.FORBIDDEN);
         }
 
