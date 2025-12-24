@@ -17,7 +17,7 @@
 
     <!-- Slack Appender 추가 -->
     <appender name="SLACK" class="com.github.maricn.logback.SlackAppender">
-        <webhookUri>${SLACK_WEBHOOK_URL}</webhookUri>
+        <webhookUri>https://hooks.slack.com/services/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</webhookUri>
         <layout class="ssafy.project.alkkagi.commons.utils.SlackCustomLayout"/>
 
         <filter class="ch.qos.logback.classic.filter.LevelFilter">
