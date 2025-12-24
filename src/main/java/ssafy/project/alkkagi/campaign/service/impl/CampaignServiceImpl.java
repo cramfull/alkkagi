@@ -229,7 +229,7 @@ public class CampaignServiceImpl implements CampaignService {
     @Override
     public CampaignUserStatus getCampaignUserStatus(Long userId, Long campaignId) {
         if(!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
-            return null; // -> 아예 참여정보없음
+            return CampaignUserStatus.WITHDRAW;
         }
 
         return campaignUserMapper.getCampaignUserStatus(userId, campaignId);
