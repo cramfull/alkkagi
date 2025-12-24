@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+
+<mapper namespace="ssafy.project.alkkagi.user.repository.BlackListUserMapper">
+
+    <insert id="insert" parameterType="ssafy.project.alkkagi.user.entity.BlackListUser" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO black_list_user (user_id, user_ip, blocked_at, reason)
+        VALUES (#{userId}, #{userIp}, #{blockedAt}, #{reason})
+    </insert>
+
+    <select id="existsByUserIdAndIp" resultType="boolean">
+        SELECT EXISTS(
+        SELECT 1 FROM black_list_user
+        WHERE user_id = #{userId} AND user_ip = #{userIp}
+        )
+    </select>
+
+    <select id="existsByIp" resultType="boolean">
+        SELECT EXISTS(
+        SELECT 1 FROM black_list_user
+        WHERE user_ip = #{userIp}
+        )
+    </select>
+
+    <select id="findByUserId" resultType="ssafy.project.alkkagi.user.entity.BlackListUser">
+        SELECT * FROM black_list_user
+        WHERE user_id = #{userId}
+    </select>
+
+    <select id="findByIp" resultType="ssafy.project.alkkagi.user.entity.BlackListUser">
+        SELECT * FROM black_list_user
+        WHERE user_ip = #{userIp}
+    </select>
+
+    <update id="incrementBlackCount">
+        UPDATE users
+        SET black_count = black_count + 1
+        WHERE id = #{userId}
+    </update>
+
+</mapper>

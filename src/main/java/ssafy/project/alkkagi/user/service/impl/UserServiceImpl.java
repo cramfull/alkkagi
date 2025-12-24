@@ -43,11 +43,20 @@ public class UserServiceImpl implements UserService {
     private final RedisJwtService redisJwtService;
     private final MailService mailService;
     private final RedisTemplate<String, String> redisTemplate;
+    private final SecurityService securityService;
 
 
     @Override
-    public void signup(UserSignupRequest signupRequest) {
-        // [추가] Redis에서 인증번호 확인
+    public void signup(UserSignupRequest signupRequest, HttpServletRequest request) {
+        String ip = jwtTokenProvider.getIpFromRequest(request);
+
+        // [추가] IP 블랙리스트 체크
+        if (securityService.isBlacklistedIp(ip)) {
+            log.warn("블랙리스트 유저가 회원가입을 시도하고 있습니다. : {}", ip);
+            throw new CustomException("해당 IP는 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
+
+        // Redis에서 인증번호 확인
         String savedCode = redisTemplate.opsForValue().get("EMAIL:" + signupRequest.getEmail());
 
         if (savedCode == null) {
@@ -65,6 +74,7 @@ public class UserServiceImpl implements UserService {
         // 성공 시 인증번호 삭제
         redisTemplate.delete("EMAIL:" + signupRequest.getEmail());
     }
+
     @Override
     public void logout(Long userId) {
         redisJwtService.delete(userId);
@@ -78,7 +88,7 @@ public class UserServiceImpl implements UserService {
         user = userMapper.findByEmail(dto.getEmail())
                 .orElseThrow(() -> new CustomException("존재하는 이메일이 없습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS));
 
-        if(!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
+        if (!passwordEncoder.matches(dto.getPassword(), user.getPassword())) {
             throw new CustomException("비밀번호가 일치하지 않습니다.", ErrorCode.INVALID_LOGIN_CREDENTIALS);
         }
 
@@ -106,6 +116,7 @@ public class UserServiceImpl implements UserService {
                 .refreshToken(refreshToken)
                 .build();
     }
+
     @Override
     @Transactional(readOnly = true)
     public CheckDuplicateEmailResponseDto isAvailableEmail(CheckDuplicateEmailRequestDto checkDuplicateEmailRequestDto) {
@@ -188,7 +199,7 @@ public class UserServiceImpl implements UserService {
     @Transactional(readOnly = true)
     public ListSearchUserResponseDto searchUserListByContent(String content) {
 
-        if(content.isEmpty()) {
+        if (content.isEmpty()) {
             throw new CustomException("빈값은 검색할 수 없습니다.", ErrorCode.SEARCH_EMPTY_CONTENT);
         }
 
@@ -220,7 +231,7 @@ public class UserServiceImpl implements UserService {
             throw new CustomException("이미 존재하는 이메일입니다.", ErrorCode.UNAUTHORIZED);
         }
 
-        String authCode = String.valueOf((int)(Math.random() * 899999) + 100000);
+        String authCode = String.valueOf((int) (Math.random() * 899999) + 100000);
 
         redisTemplate.opsForValue().set(
                 "EMAIL:" + email,
