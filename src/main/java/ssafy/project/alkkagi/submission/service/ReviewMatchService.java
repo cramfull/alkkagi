@@ -31,7 +31,7 @@ public class ReviewMatchService {
     private final AlgorithmMapper algorithmMapper;
     private final ReviewMatchMapper reviewMatchMapper;
     private final CampaignUserMapper campaignUserMapper;
-    private CampaignProblemMapper campaignProblemMapper;
+    private final CampaignProblemMapper campaignProblemMapper;
 
     public List<CampaignProblem> getPendingMatches() {
         return campaignProblemMapper.findPendingMatches();
