@@ -195,7 +195,6 @@ public class CampaignServiceImpl implements CampaignService {
         }
 
         if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
-            String ip = jwtTokenProvider.getIpFromRequest(request);
             String reason = "캠페인 문제 삭제 비정상 접근";
 
             String securityWarning = String.format(
