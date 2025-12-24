@@ -4,10 +4,10 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.user.entity.BlackListUser;
 import ssafy.project.alkkagi.user.repository.BlackListUserMapper;
-import ssafy.project.alkkagi.user.repository.UserMapper;
 
 import java.time.LocalDateTime;
 import java.util.concurrent.TimeUnit;
@@ -15,19 +15,19 @@ import java.util.concurrent.TimeUnit;
 @Service
 @RequiredArgsConstructor
 @Slf4j
-@Transactional
 public class SecurityService {
 
     private final RedisTemplate<String, String> redisTemplate;
     private final BlackListUserMapper blackListUserMapper;
 
     private static final String FAILED_ACCESS_PREFIX = "FAILED_ACCESS:";
-    private static final int MAX_FAILED_ATTEMPTS = 10;
+    private static final int MAX_FAILED_ATTEMPTS = 5;
     private static final long BLOCK_DURATION_MINUTES = 10;
 
     /**
      * 잘못된 접근 기록
      */
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void recordFailedAccess(Long userId, String ip, String reason) {
         String key = FAILED_ACCESS_PREFIX + userId + ":" + ip;
 
@@ -67,9 +67,6 @@ public class SecurityService {
                 .build();
 
         blackListUserMapper.insert(blackListUser);
-
-        // User의 blackCount 증가
-        blackListUserMapper.incrementBlackCount(userId);
 
         // Redis 키 삭제 (이미 블랙리스트에 들어갔으므로)
         String key = FAILED_ACCESS_PREFIX + userId + ":" + ip;

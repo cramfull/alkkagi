@@ -19,5 +19,4 @@ public interface BlackListUserMapper {
 
     List<BlackListUser> findByIp(@Param("userIp") String userIp);
 
-    void incrementBlackCount(@Param("userId") Long userId);
 }
