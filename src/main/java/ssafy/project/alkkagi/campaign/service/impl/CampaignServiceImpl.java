@@ -162,15 +162,11 @@ public class CampaignServiceImpl implements CampaignService {
         String clientIp = jwtTokenProvider.getIpFromRequest(request);
 
         if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
-            // [필요한 정보만 예쁘게 정리]
             String securityWarning = String.format(
-                    "🚨 *비정상적 관리자 권한 접근 탐지*\n" +
-                            "> • *User ID*: `%d` (%s)\n" +
-                            "> • *Client IP*: `%s` \n" +
-                            "> • *Action*: `Campaign %d 문제 등록 시도`",
+                    Constant.SECURITY_WARN_TEMPLATE,
                     userId, user.getNickname(), clientIp, campaignId
             );
-            log.error(securityWarning);
+            log.warn(securityWarning);
             throw new CustomException(securityWarning, ErrorCode.FORBIDDEN);
         }
 
@@ -228,8 +224,8 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     public CampaignUserStatus getCampaignUserStatus(Long userId, Long campaignId) {
-        if(!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
-            return null; // -> 아예 참여정보없음
+        if (!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
+            return CampaignUserStatus.WITHDRAW;
         }
 
         return campaignUserMapper.getCampaignUserStatus(userId, campaignId);

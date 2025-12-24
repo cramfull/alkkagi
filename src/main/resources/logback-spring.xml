@@ -12,20 +12,30 @@
             <fileNamePattern>./logs/application.%d{yyyy-MM-dd}.log</fileNamePattern>
             <maxHistory>7</maxHistory>
         </rollingPolicy>
-        <encoder class="net.logstash.logback.encoder.LogstashEncoder" />
+        <encoder class="net.logstash.logback.encoder.LogstashEncoder"/>
     </appender>
 
     <!-- Slack Appender 추가 -->
     <appender name="SLACK" class="com.github.maricn.logback.SlackAppender">
-        <webhookUri>https://hooks.slack.com/services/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</webhookUri>
-        <channel>#general</channel>
-        <username>Spring App</username>
-        <iconEmoji>:fire:</iconEmoji>
-        <colorCoding>true</colorCoding>
-
-        <!-- 커스텀 Layout 사용 -->
+        <webhookUri>${SLACK_WEBHOOK_URL}</webhookUri>
         <layout class="ssafy.project.alkkagi.commons.utils.SlackCustomLayout"/>
+
+        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+            <level>WARN</level>
+            <onMatch>ACCEPT</onMatch>
+            <onMismatch>DENY</onMismatch>
+        </filter>
     </appender>
+    <!--    <appender name="SLACK" class="com.github.maricn.logback.SlackAppender">-->
+    <!--        <webhookUri>https://hooks.slack.com/services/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</webhookUri>-->
+    <!--        <channel>#general</channel>-->
+    <!--        <username>Spring App</username>-->
+    <!--        <iconEmoji>:fire:</iconEmoji>-->
+    <!--        <colorCoding>true</colorCoding>-->
+
+    <!--        &lt;!&ndash; 커스텀 Layout 사용 &ndash;&gt;-->
+    <!--        <layout class="ssafy.project.alkkagi.commons.utils.SlackCustomLayout"/>-->
+    <!--    </appender>-->
 
     <!-- ERROR 레벨만 Slack으로 전송 (비동기) -->
     <appender name="ASYNC_SLACK" class="ch.qos.logback.classic.AsyncAppender">
@@ -36,8 +46,8 @@
     </appender>
 
     <root level="INFO">
-        <appender-ref ref="CONSOLE" />
-        <appender-ref ref="FILE" />
-        <appender-ref ref="ASYNC_SLACK" />
+        <appender-ref ref="CONSOLE"/>
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="ASYNC_SLACK"/>
     </root>
 </configuration>
