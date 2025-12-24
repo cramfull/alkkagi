@@ -15,7 +15,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ReviewMatchScheduler {
 
-    private final CampaignProblemMapper campaignProblemMapper;
     private final ReviewMatchService reviewMatchService;
 
     /**
@@ -25,7 +24,7 @@ public class ReviewMatchScheduler {
     @Scheduled(fixedDelay = 30000)
     public void runMatchScheduler() {
         // 1. 매칭 대상 조회 (end_date가 지났고, is_matched가 false인 건)
-        List<CampaignProblem> targets = campaignProblemMapper.findPendingMatches();
+        List<CampaignProblem> targets = reviewMatchService.getPendingMatches();
         log.info("Found {} campaigns to match.", targets.size());
 
         if (targets.isEmpty()) {
@@ -41,7 +40,7 @@ public class ReviewMatchScheduler {
                 reviewMatchService.processDeadline(cp.getId());
 
                 // 3. 매칭 완료 상태 업데이트 (중복 실행 방지)
-                campaignProblemMapper.updateIsMatched(cp.getId());
+                reviewMatchService.updateIsMatched(cp.getId());
 
                 log.info("Successfully matched and updated status for ID: {}", cp.getId());
 
