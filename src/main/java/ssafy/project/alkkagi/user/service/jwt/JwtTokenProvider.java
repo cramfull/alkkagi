@@ -128,21 +128,42 @@ public class JwtTokenProvider {
     }
 
     public String getIpFromRequest(HttpServletRequest request) {
-        String ipAddress = request.getHeader("X-Forwarded-For");
+        String[] headerNames = {
+                "X-Forwarded-For",
+                "Proxy-Client-IP",
+                "WL-Proxy-Client-IP",
+                "HTTP_CLIENT_IP",
+                "HTTP_X_FORWARDED_FOR"
+        };
 
-        log.info("GET IP FROM REQUEST : {}", ipAddress);
+        for (String header : headerNames) {
+            String ip = request.getHeader(header);
+            if (ip != null && ip.length() != 0 && !"unknown".equalsIgnoreCase(ip)) {
+                // X-Forwarded-For의 경우 "사용자IP, 프록시IP" 형태로 올 수 있으므로 첫 번째 값 추출
+                return ip.split(",")[0].trim();
+            }
+        }
 
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getHeader("Proxy-Client-IP");
-        }
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getHeader("WL-Proxy-Client-IP");
-        }
-        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
-            ipAddress = request.getRemoteAddr();
-        }
-        return ipAddress;
+        // 헤더에 정보가 없으면 그때 마지막 수단으로 직접 연결된 IP 반환 (이게 172.18.0.8이 됨)
+        return request.getRemoteAddr();
     }
+
+//    public String getIpFromRequest(HttpServletRequest request) {
+//        String ipAddress = request.getHeader("X-Forwarded-For");
+//
+//        log.info("GET IP FROM REQUEST : {}", ipAddress);
+//
+//        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+//            ipAddress = request.getHeader("Proxy-Client-IP");
+//        }
+//        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+//            ipAddress = request.getHeader("WL-Proxy-Client-IP");
+//        }
+//        if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
+//            ipAddress = request.getRemoteAddr();
+//        }
+//        return ipAddress;
+//    }
 
 //    public String getIpFromRequest(HttpServletRequest request) {
 //        String ipAddress = request.getHeader("X-Forwarded-For");
