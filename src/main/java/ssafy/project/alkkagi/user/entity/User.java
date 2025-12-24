@@ -37,6 +37,9 @@ public class User {
     @Builder.Default
     private UserStatus userStatus = UserStatus.ACTIVE;
 
+    @Builder.Default // 걍놔둠,
+    private Long blackCount = 0L;
+
     public void updateUserInfo(String nickname, String description) {
         this.nickname = nickname;
         this.description = description;

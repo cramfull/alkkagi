@@ -127,6 +127,7 @@ public class JwtTokenProvider {
         return userId;
     }
 
+
     public String getIpFromRequest(HttpServletRequest request) {
         String ipAddress = request.getHeader("X-Forwarded-For");
 
@@ -151,6 +152,8 @@ public class JwtTokenProvider {
         if (ipAddress == null || ipAddress.isEmpty() || "unknown".equalsIgnoreCase(ipAddress)) {
             ipAddress = request.getRemoteAddr();
         }
+
+        log.info("GET IP FROM REQUEST IP : {}", ipAddress);
 
         return ipAddress;
     }

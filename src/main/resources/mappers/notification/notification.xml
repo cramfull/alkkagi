@@ -46,7 +46,7 @@
       n.message,
       n.is_read,
       n.created_at,
-      nt.name AS type_name  -- ResultMap의 column="type_name"과 매칭
+      nt.name AS type_name
     FROM notifications n
            JOIN notification_types nt ON n.notification_type_id = nt.id
     WHERE n.receiver_id = #{userId}

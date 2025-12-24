@@ -78,7 +78,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         String ip = token.get("ip");
         String currentIp = jwtTokenProvider.getIpFromRequest(request);
 
-        if (ip == null || !ip.equals(currentIp)) {
+        if (!isIpValid(ip, currentIp)) {
             log.warn("IP mismatch - Token IP: {}, Request IP: {}", ip, currentIp);
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
         }
@@ -112,8 +112,8 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         String role = token.get("role");
 
         // IP 검증
-        if (tokenIp == null || !tokenIp.equals(currentIp)) {
-            log.warn("Refresh Token IP mismatch - User: {}", userId);
+        if (!isIpValid(tokenIp, currentIp)) {
+            log.warn("IP mismatch - Token IP: {}, Request IP: {}", tokenIp, currentIp);
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
         }
 
@@ -156,5 +156,18 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         log.info("Tokens reissued - User: {}, IP: {}", userId, currentIp);
     }
 
+    private boolean isIpValid(String tokenIp, String currentIp) {
+        if (tokenIp == null || currentIp == null) return false;
+
+        // 1. IP가 토큰에 포함되어 있으면 통과
+        if (tokenIp.contains(currentIp)) return true;
+
+        if (currentIp.startsWith("172.") || currentIp.startsWith("192.168.") || currentIp.equals("127.0.0.1") || currentIp.equals("0:0:0:0:0:0:0:1")) {
+            log.info("Internal Network IP detected ({}). Bypassing strict IP check.", currentIp);
+            return true;
+        }
+
+        return false;
+    }
 
 }

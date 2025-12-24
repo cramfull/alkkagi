@@ -4,7 +4,9 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
 import ssafy.project.alkkagi.campaign.entity.CampaignUser;
+import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 import ssafy.project.alkkagi.campaign.repository.CampaignUserMapper;
 import ssafy.project.alkkagi.submission.dto.ReviewCandidateQueryDto;
 import ssafy.project.alkkagi.submission.dto.SubmissionAlgorithmFlatDto;
@@ -29,6 +31,15 @@ public class ReviewMatchService {
     private final AlgorithmMapper algorithmMapper;
     private final ReviewMatchMapper reviewMatchMapper;
     private final CampaignUserMapper campaignUserMapper;
+    private final CampaignProblemMapper campaignProblemMapper;
+
+    public List<CampaignProblem> getPendingMatches() {
+        return campaignProblemMapper.findPendingMatches();
+    }
+
+    public void updateIsMatched(Long campaignProblemId) {
+        campaignProblemMapper.updateIsMatched(campaignProblemId);
+    }
 
     @Transactional
     public void processDeadline(Long campaignProblemId) {

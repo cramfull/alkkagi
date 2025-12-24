@@ -2,7 +2,9 @@ package ssafy.project.alkkagi.campaign.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
+
 import java.util.Map;
+
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -45,14 +47,16 @@ public class CampaignController {
         return SuccessResponse.success("캠페인 리스트 조회 성공", campaignList);
     }
 
+    // 에러 어드민 로그 수집
     @PostMapping("") // ADMIN
     @ResponseStatus(HttpStatus.CREATED)
     public SuccessResponse createCampaignByAdmin(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @RequestPart Campaign campaign,
-            @RequestPart("thumbnail") MultipartFile file) {
+            @RequestPart("thumbnail") MultipartFile file,
+            HttpServletRequest request) {
         Long userId = customUserDetails.getUserId();
-        campaignService.createCampaign(userId, campaign, file);
+        campaignService.createCampaign(userId, campaign, file, request);
         return SuccessResponse.success("캠페인 생성 성공", null);
     }
 
@@ -61,7 +65,8 @@ public class CampaignController {
     public SuccessResponse updateCampaignImageByAdmin(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("campaignId") Long campaignId,
-            @RequestPart("thumbnail") MultipartFile file) {
+            @RequestPart("thumbnail") MultipartFile file,
+            HttpServletRequest request) {
         Long userId = customUserDetails.getUserId();
         Campaign campaign = campaignService.updateCampaignImage(userId, campaignId, file);
         return SuccessResponse.success("캠페인 이미지 수정 성공", campaign);
@@ -71,9 +76,10 @@ public class CampaignController {
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse deleteCampaignByAdmin(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
-            @PathVariable("campaignId") Long campaignId) {
+            @PathVariable("campaignId") Long campaignId,
+            HttpServletRequest request) {
         Long userId = customUserDetails.getUserId();
-        campaignService.deleteCampaign(userId, campaignId);
+        campaignService.deleteCampaign(userId, campaignId, request);
         return SuccessResponse.success("캠페인 삭제 성공", null);
     }
 
@@ -99,6 +105,7 @@ public class CampaignController {
         return SuccessResponse.success("캠페인 탈퇴 성공", null);
     }
 
+    // 에러 어드민 로그 수집
     @PostMapping("/{campaignId}/problems")
     @ResponseStatus(HttpStatus.CREATED)
     public SuccessResponse addCampaignProblems(
@@ -111,14 +118,16 @@ public class CampaignController {
         return SuccessResponse.success("캠페인 문제 추가 성공", null);
     }
 
+    // 에러 어드민 로그 수집
     @DeleteMapping("/{campaignId}/problems/{problemId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse deleteCampaignProblems(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable Long campaignId,
-            @PathVariable Long problemId) {
+            @PathVariable Long problemId,
+            HttpServletRequest request) {
         campaignService.deleteCampaignProblems(customUserDetails.getUserId(), campaignId,
-                problemId);
+                problemId, request);
         return SuccessResponse.success("캠페인 문제 삭제 성공", null);
     }
 
@@ -151,11 +160,11 @@ public class CampaignController {
 
     @GetMapping("/{campaignId}/users/status")
     public SuccessResponse getCampaignUserStatus(
-        @AuthenticationPrincipal CustomUserDetails customUserDetails,
-        @PathVariable("campaignId") Long campaignId) {
+            @AuthenticationPrincipal CustomUserDetails customUserDetails,
+            @PathVariable("campaignId") Long campaignId) {
         CampaignUserStatus campaignUserStatus = campaignService.getCampaignUserStatus(
-            customUserDetails.getUserId(), campaignId);
+                customUserDetails.getUserId(), campaignId);
         return SuccessResponse.success("캠페인 유저 상태 조회 성공.",
-            Map.of("campaignUserStatus", campaignUserStatus));
+                Map.of("campaignUserStatus", campaignUserStatus));
     }
 }

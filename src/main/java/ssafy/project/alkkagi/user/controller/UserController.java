@@ -28,8 +28,8 @@ public class UserController {
 
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
-    public ResponseEntity<String> signup(@RequestBody UserSignupRequest request) {
-        userService.signup(request);
+    public ResponseEntity<String> signup(@RequestBody UserSignupRequest userSignupRequest, HttpServletRequest request) {
+        userService.signup(userSignupRequest, request);
         return ResponseEntity.status(HttpStatus.CREATED).body("회원가입 성공");
     }
 

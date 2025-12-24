@@ -14,6 +14,7 @@ import org.springframework.web.method.annotation.MethodArgumentTypeMismatchExcep
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Objects;
+
 import ssafy.project.alkkagi.commons.dto.ErrorResponse;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
@@ -24,30 +25,30 @@ public class CustomExceptionHandler {
 
     @ExceptionHandler(CustomException.class)
     public ResponseEntity<ErrorResponse> handleCustomException(CustomException e) {
-        log.error("[ERROR] -  {} ", e.getMessage(), e);
+        log.warn("[SECURITY] - {}", e.getMessage(), e);
 
         ErrorCode errorCode = e.getErrorCode();
         return ResponseEntity.status(errorCode.getHttpStatusCode())
-            .body(new ErrorResponse(errorCode.getErrorCode(), e.getMessage(), e.getData()));
+                .body(new ErrorResponse(errorCode.getErrorCode(), e.getMessage(), e.getData()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> handleValidationException(
-        MethodArgumentNotValidException e) {
+            MethodArgumentNotValidException e) {
 
         boolean isMissingParams = false;
 
         for (FieldError fieldError : e.getBindingResult().getFieldErrors()) {
             String code = fieldError.getCode();
             if (code != null && code.equals("NotNull") || Objects.requireNonNull(code)
-                .equals("NotBlank") || code.equals("NotEmpty")) {
+                    .equals("NotBlank") || code.equals("NotEmpty")) {
                 isMissingParams = true;
                 break;
             }
         }
 
         String errorMessage = Objects.requireNonNull(
-            e.getBindingResult().getFieldError().getDefaultMessage());
+                e.getBindingResult().getFieldError().getDefaultMessage());
 
         ErrorCode code = null;
         if (isMissingParams) {
@@ -57,24 +58,24 @@ public class CustomExceptionHandler {
         }
 
         return ResponseEntity
-            .status(code.getHttpStatusCode())
-            .body(new ErrorResponse(code.getErrorCode(), errorMessage));
+                .status(code.getHttpStatusCode())
+                .body(new ErrorResponse(code.getErrorCode(), errorMessage));
     }
 
     @ExceptionHandler(NoResourceFoundException.class)
     public ResponseEntity<ErrorResponse> handleNoResourceFoundException(
-        NoResourceFoundException e) {
+            NoResourceFoundException e) {
         ErrorCode code = ErrorCode.NOT_FOUND;
         return ResponseEntity.status(code.getHttpStatusCode())
-            .body(new ErrorResponse(code.getErrorCode(), "요청 URL을 찾을 수 없습니다."));
+                .body(new ErrorResponse(code.getErrorCode(), "요청 URL을 찾을 수 없습니다."));
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ErrorResponse> handleMethodArgumentTypeMismatchException(
-        MethodArgumentTypeMismatchException e) {
+            MethodArgumentTypeMismatchException e) {
         ErrorCode code = ErrorCode.BAD_REQUEST;
         return ResponseEntity.status(code.getHttpStatusCode())
-            .body(new ErrorResponse(code.getErrorCode(), "잘못된 파라미터 타입입니다."));
+                .body(new ErrorResponse(code.getErrorCode(), "잘못된 파라미터 타입입니다."));
     }
 
     @ExceptionHandler(Exception.class)
@@ -83,6 +84,6 @@ public class CustomExceptionHandler {
 
         ErrorCode code = ErrorCode.INTERNAL_SERVER_ERROR;
         return ResponseEntity.status(code.getHttpStatusCode())
-            .body(new ErrorResponse(code.getErrorCode(), e.getLocalizedMessage()));
+                .body(new ErrorResponse(code.getErrorCode(), e.getLocalizedMessage()));
     }
 }

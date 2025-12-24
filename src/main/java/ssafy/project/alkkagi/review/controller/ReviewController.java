@@ -9,6 +9,7 @@ import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.commons.dto.SuccessResponse;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.LikeReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchResponseDto;
@@ -44,9 +45,8 @@ public class ReviewController {
         @RequestBody CreateReviewRequestDto createReviewRequestDto
     ) {
         Long userId = customUserDetails.getUserId();
-        reviewService.createReview(userId, createReviewRequestDto);
-        return SuccessResponse.success("리뷰 작성 완료!", null);
-
+        Review review = reviewService.createReview(userId, createReviewRequestDto);
+        return SuccessResponse.success("리뷰 작성 완료!", review);
     }
 
     @PutMapping("/{reviewId}")
@@ -79,8 +79,8 @@ public class ReviewController {
         @PathVariable("reviewId") Long reviewId
     ) {
         Long userId = customUserDetails.getUserId();
-        boolean isLike = reviewService.likeReview(userId, reviewId);
-        return SuccessResponse.success("좋아요 기능 성공!", isLike);
+        LikeReviewResponseDto likeReviewResponseDto = reviewService.likeReview(userId, reviewId);
+        return SuccessResponse.success("좋아요 기능 성공!", likeReviewResponseDto);
     }
 
     @GetMapping("/{campaignProblemId}/matches")

@@ -2,10 +2,8 @@ package ssafy.project.alkkagi.review.service.impl;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 import ssafy.project.alkkagi.commons.dto.PageInfo;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
@@ -13,8 +11,11 @@ import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.commons.dto.SortInfo;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
+import ssafy.project.alkkagi.notification.aop.aspect.Notify;
+import ssafy.project.alkkagi.notification.entity.NotificationType;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
 import ssafy.project.alkkagi.review.dto.request.UpdateReviewRequestDto;
+import ssafy.project.alkkagi.review.dto.response.LikeReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.MyReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.RequireReviewResponseDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
@@ -60,7 +61,8 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public void createReview(Long userId, CreateReviewRequestDto dto) {
+    @Notify(type = NotificationType.NEW_REVIEW)
+    public Review createReview(Long userId, CreateReviewRequestDto dto) {
 
         boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
         if(!isParticipant) {
@@ -82,6 +84,8 @@ public class ReviewServiceImpl implements ReviewService {
                 .build();
 
         reviewMapper.createReview(response);
+
+        return response;
     }
 
     @Override
@@ -110,8 +114,9 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public boolean likeReview(Long userId, Long reviewId) {
-        reviewMapper.findById(reviewId)
+    @Notify(type=NotificationType.REVIEW_LIKE)
+    public LikeReviewResponseDto likeReview(Long userId, Long reviewId) {
+        Review review = reviewMapper.findById(reviewId)
                 .orElseThrow(() -> new CustomException("존재하는 리뷰가 없습니다.", ErrorCode.BAD_REQUEST));
 
         userMapper.findById(userId)
@@ -119,16 +124,20 @@ public class ReviewServiceImpl implements ReviewService {
 
         boolean isExistsUserReactionInReview = reviewMapper.existsReviewLikeUser(userId, reviewId);
 
+        boolean isLike;
         if (isExistsUserReactionInReview) {
             reviewMapper.deleteReviewReaction(userId, reviewId);
             reviewMapper.decreaseLikeCount(reviewId);
-            return false; // false날라가면 이미 좋아요가 눌린 상태이므로 좋아요 취소로 판단
+            isLike = false; // false날라가면 이미 좋아요가 눌린 상태이므로 좋아요 취소로 판단
         } else {
             reviewMapper.insertReviewReaction(userId, reviewId);
             reviewMapper.increaseLikeCount(reviewId);
-            return true;
+            isLike = true;
         }
-
+        return LikeReviewResponseDto.builder()
+            .review(review)
+            .isLike(isLike)
+            .build();
     }
 
     @Override
