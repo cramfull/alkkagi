@@ -187,6 +187,13 @@ public class CampaignServiceImpl implements CampaignService {
         User user = userMapper.findById(userId)
                 .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
 
+        String ip = jwtTokenProvider.getIpFromRequest(request);
+
+        if (securityService.isBlacklistedUser(userId, ip)) {
+            log.warn("블랙리스트 유저가 회원가입을 시도하고 있습니다. : {}", ip);
+            throw new CustomException("해당 IP는 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
+
         if (!user.getUserRole().name().equals(UserRole.ADMIN.name())) {
             String ip = jwtTokenProvider.getIpFromRequest(request);
             String reason = "캠페인 문제 삭제 비정상 접근";
