@@ -10,9 +10,7 @@ public enum ChatBotType {
 
     ALGORITHM_GUIDE("algorithm", "algorithm.txt"),
     ALGORITHM_STRATEGY_BOT("strategy","strategy.txt"),
-    ALGORITHM_HINT_BOT("hint","hint.txt"),
-    FAQ("faq","faq.txt"),
-    MOTIVATOR("motivator","motivator.txt");
+    FAQ("faq","faq.txt");
 
     private static final String BASE_PATH = "classpath:prompt/";
 

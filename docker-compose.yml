@@ -1,0 +1,11 @@
+version: '3.8'
+services:
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:8.17.3
+    container_name: elasticsearch-local
+    environment:
+      - discovery.type=single-node
+      - xpack.security.enabled=false # 개발 편의를 위해 보안 비활성화
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m" # 메모리 제한 (로컬 부하 방지)
+    ports:
+      - "9200:9200"
