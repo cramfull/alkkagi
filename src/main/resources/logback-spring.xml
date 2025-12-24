@@ -18,30 +18,19 @@
     <!-- Slack Appender 추가 -->
     <appender name="SLACK" class="com.github.maricn.logback.SlackAppender">
         <webhookUri>https://hooks.slack.com/services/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</webhookUri>
+        <channel>#알까기웹훅</channel>
+        <username>Spring App</username>
         <layout class="ssafy.project.alkkagi.commons.utils.SlackCustomLayout"/>
 
-        <filter class="ch.qos.logback.classic.filter.LevelFilter">
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
             <level>WARN</level>
-            <onMatch>ACCEPT</onMatch>
-            <onMismatch>DENY</onMismatch>
         </filter>
     </appender>
-    <!--    <appender name="SLACK" class="com.github.maricn.logback.SlackAppender">-->
-    <!--        <webhookUri>https://hooks.slack.com/services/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</webhookUri>-->
-    <!--        <channel>#general</channel>-->
-    <!--        <username>Spring App</username>-->
-    <!--        <iconEmoji>:fire:</iconEmoji>-->
-    <!--        <colorCoding>true</colorCoding>-->
 
-    <!--        &lt;!&ndash; 커스텀 Layout 사용 &ndash;&gt;-->
-    <!--        <layout class="ssafy.project.alkkagi.commons.utils.SlackCustomLayout"/>-->
-    <!--    </appender>-->
-
-    <!-- ERROR 레벨만 Slack으로 전송 (비동기) -->
     <appender name="ASYNC_SLACK" class="ch.qos.logback.classic.AsyncAppender">
         <appender-ref ref="SLACK"/>
         <filter class="ch.qos.logback.classic.filter.ThresholdFilter">
-            <level>ERROR</level>
+            <level>WARN</level>
         </filter>
     </appender>
 
