@@ -78,7 +78,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         String ip = token.get("ip");
         String currentIp = jwtTokenProvider.getIpFromRequest(request);
 
-        if (ip == null || !ip.equals(currentIp)) {
+        if (ip == null || !ip.contains(currentIp)) {
             log.warn("IP mismatch - Token IP: {}, Request IP: {}", ip, currentIp);
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
         }
@@ -112,7 +112,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         String role = token.get("role");
 
         // IP 검증
-        if (tokenIp == null || !tokenIp.equals(currentIp)) {
+        if (tokenIp == null || !tokenIp.contains(currentIp)) {
             log.warn("Refresh Token IP mismatch - User: {}", userId);
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
         }
