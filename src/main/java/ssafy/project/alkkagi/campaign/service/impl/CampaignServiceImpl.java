@@ -228,9 +228,6 @@ public class CampaignServiceImpl implements CampaignService {
 
     @Override
     public CampaignUserStatus getCampaignUserStatus(Long userId, Long campaignId) {
-        if (!campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
-            throw new CustomException("참여하지 않은 캠페인입니다.", ErrorCode.CAMPAIGN_USER_NOT_FOUND);
-        }
         return campaignUserMapper.getCampaignUserStatus(userId, campaignId);
     }
 
