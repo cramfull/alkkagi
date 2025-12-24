@@ -14,7 +14,7 @@ import java.time.LocalDateTime;
 @Builder
 public class ChatDto {
     private Long id;
-    private String userId;
+    private Long userId;
     private String content;
     private MessageType type;
     private LocalDateTime createdAt;
