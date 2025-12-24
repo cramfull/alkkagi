@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.user.entity.BlackListUser;
 import ssafy.project.alkkagi.user.repository.BlackListUserMapper;
 import ssafy.project.alkkagi.user.repository.UserMapper;
@@ -14,6 +15,7 @@ import java.util.concurrent.TimeUnit;
 @Service
 @RequiredArgsConstructor
 @Slf4j
+@Transactional
 public class SecurityService {
 
     private final RedisTemplate<String, String> redisTemplate;
