@@ -8,7 +8,7 @@ import ssafy.project.alkkagi.user.dto.response.*;
 
 public interface UserService {
 
-    void signup(UserSignupRequest signupRequest);
+    void signup(UserSignupRequest signupRequest, HttpServletRequest request);
 
     void logout(Long userId);
 
