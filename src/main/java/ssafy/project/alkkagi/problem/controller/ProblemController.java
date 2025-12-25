@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.problem.controller;
 
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,15 +25,22 @@ public class ProblemController {
         @AuthenticationPrincipal CustomUserDetails customUserDetails,
         @RequestParam(value = "platform-type") String platformType,
         @RequestParam(value = "keyword", required = false) String keyword
-    ){
+    ) {
         return SuccessResponse
-            .success("Problem 검색 성공", problemService.searchProblem(customUserDetails.getUserId(), platformType, keyword));
+            .success("Problem 검색 성공",
+                problemService.searchProblem(customUserDetails.getUserId(), platformType, keyword));
     }
 
     @GetMapping("/{campaignProblemId}")
     public SuccessResponse getProblem(@PathVariable Long campaignProblemId) {
         return SuccessResponse
-                .success("Problem 조회 성공", problemService.getProblem(campaignProblemId));
+            .success("Problem 조회 성공", problemService.getProblem(campaignProblemId));
+    }
+
+    @GetMapping("/today")
+    public SuccessResponse getTodayProblems() {
+        return SuccessResponse
+            .success("오늘의 문제 조회 성공", Map.of("problems", problemService.getTodayProblems()));
     }
 
 }

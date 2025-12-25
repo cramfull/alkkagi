@@ -9,4 +9,6 @@ public interface ProblemService {
     ProblemResponseListDto searchProblem(Long userId, String platformType, String keyword);
 
     Problem getProblem(Long programProblemId);
+
+    List<Problem> getTodayProblems();
 }
