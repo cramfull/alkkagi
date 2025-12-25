@@ -29,4 +29,15 @@
     and REPLACE(p.title, ' ', '') LIKE CONCAT('%', REPLACE(#{keyword}, ' ', ''), '%')
   </select>
 
+  <select id="getTodayProblems" resultType="ssafy.project.alkkagi.problem.entity.Problem">
+    SELECT
+      id,
+      platform_type,
+      problem_no,
+      title,
+      difficulty_type,
+      problem_link
+    FROM problems
+    ORDER BY RAND()      LIMIT 3
+  </select>
 </mapper>
