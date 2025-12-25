@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.review.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.review.dto.request.CreateReviewRequestDto;
@@ -17,11 +18,11 @@ public interface ReviewService {
 
     List<ReviewResponseDto> findReviewsInSubmission(Long submissionId, Long userId);
 
-    Review createReview(Long userId, CreateReviewRequestDto dto);
+    Review createReview(Long userId, CreateReviewRequestDto dto, HttpServletRequest request);
 
-    void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto);
+    void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto, HttpServletRequest request);
 
-    void deleteReview(Long userId, Long reviewId);
+    void deleteReview(Long userId, Long reviewId, HttpServletRequest request);
 
     LikeReviewResponseDto likeReview(Long userId, Long reviewId);
 

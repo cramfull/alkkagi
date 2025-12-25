@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.submission.service.impl;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -24,6 +25,8 @@ import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
 import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
+import ssafy.project.alkkagi.user.service.impl.SecurityService;
+import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -39,18 +42,24 @@ public class SubmissionServiceImpl implements SubmissionService {
     private final S3Service s3Service;
     private final AlgorithmMapper algorithmMapper;
     private final UserMapper userMapper;
+    private final CodeSubmissionValidator codeSubmissionValidator;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final SecurityService securityService;
 
     @Override
-    public void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto dto) {
+    public void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto dto, HttpServletRequest request) {
 
-        // [Step 1] 상태 확인 (제출 기록을 넣기 전에 수행해야 '이번 제출'이 포함되지 않음)
+        String ip = jwtTokenProvider.getIpFromRequest(request);
 
-        // 1. 참여자 수 증가 여부: 이 유저가 이 문제에 대해 제출한 기록이 아예 없는가?
+        if (securityService.isBlacklistedUser(userId, ip)) {
+            log.warn("블랙리스트 유저 코드 제출 시도 - UserId: {}", userId);
+            throw new CustomException("귀하의 계정은 차단되었습니다.", ErrorCode.FORBIDDEN);
+        }
+
+        codeSubmissionValidator.validateCodeSubmission(dto.getCode(), dto.getLanguage(), userId, ip);
+
         boolean isFirstTimeUser = !submissionMapper.existsByUserIdAndCampaignProblemId(userId, campaignProblemId);
 
-        // 2. 정답자 수 증가 여부:
-        //    - 이번 제출이 정답(true)이고,
-        //    - 기존에 이 유저가 이 문제를 맞춘 기록이 없는가?
         boolean isFirstSuccess = dto.getIsSuccess() && !submissionMapper.existsSuccessByUserIdAndCampaignProblemId(userId, campaignProblemId);
 
         // [Step 2] S3 업로드 및 제출 데이터 저장 (기존 로직)

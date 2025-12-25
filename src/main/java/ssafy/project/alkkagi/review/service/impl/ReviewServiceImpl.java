@@ -1,10 +1,12 @@
 package ssafy.project.alkkagi.review.service.impl;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
+import ssafy.project.alkkagi.commons.constant.Constant;
 import ssafy.project.alkkagi.commons.dto.PageInfo;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.PageResponseDto;
@@ -33,6 +35,8 @@ import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
 import ssafy.project.alkkagi.user.dto.response.UserInfoResponseDto;
 import ssafy.project.alkkagi.user.entity.User;
 import ssafy.project.alkkagi.user.repository.UserMapper;
+import ssafy.project.alkkagi.user.service.impl.SecurityService;
+import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -50,6 +54,9 @@ public class ReviewServiceImpl implements ReviewService {
     private final CampaignProblemMapper campaignProblemMapper;
     private final SubmissionMapper submissionMapper;
     private final AlgorithmMapper algorithmMapper;
+    private final JwtTokenProvider jwtTokenProvider;
+    private final SecurityService securityService;
+    private final ReviewValidator reviewValidator;
 
     @Override
     @Transactional(readOnly = true)
@@ -62,10 +69,20 @@ public class ReviewServiceImpl implements ReviewService {
 
     @Override
     @Notify(type = NotificationType.NEW_REVIEW)
-    public Review createReview(Long userId, CreateReviewRequestDto dto) {
+    public Review createReview(Long userId, CreateReviewRequestDto dto, HttpServletRequest request) {
+
+        String ip = jwtTokenProvider.getIpFromRequest(request);
+
+        if (securityService.isBlacklistedUser(userId, ip)) {
+            log.warn("블랙리스트 유저 리뷰 작성 시도 - UserId: {}", userId);
+            throw new CustomException("귀하의 계정은 차단되었습니다.", ErrorCode.FORBIDDEN);
+        }
+
+        reviewValidator.validateReviewContent(dto.getContent(), userId, ip);
 
         boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
-        if(!isParticipant) {
+
+        if (!isParticipant) {
             throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
         }
 
@@ -89,7 +106,16 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto) {
+    public void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto, HttpServletRequest request) {
+
+        String ip = jwtTokenProvider.getIpFromRequest(request);
+
+        if (securityService.isBlacklistedUser(userId, ip)) {
+            throw new CustomException("귀하의 계정은 차단되었습니다.", ErrorCode.FORBIDDEN);
+        }
+
+        reviewValidator.validateReviewContent(updateReviewRequestDto.getContent(), userId, ip);
+
         Review review = reviewMapper.findById(reviewId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 리뷰입니다.", ErrorCode.BAD_REQUEST));
 
@@ -102,11 +128,27 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    public void deleteReview(Long userId, Long reviewId) {
+    public void deleteReview(Long userId, Long reviewId, HttpServletRequest request) {
         Review review = reviewMapper.findById(reviewId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 리뷰입니다.", ErrorCode.BAD_REQUEST));
 
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
+        String ip = jwtTokenProvider.getIpFromRequest(request);
+        securityService.accessDeniedBlackUser(userId, ip);
+
         if (!review.getUserId().equals(userId)) {
+            String reason = "회원 리뷰 삭제 비정상 접근";
+
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            // [추가] 잘못된 접근 기록
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException("본인의 리뷰만 삭제할 수 있습니다.", ErrorCode.ACCESS_DENIED);
         }
 
@@ -114,7 +156,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    @Notify(type=NotificationType.REVIEW_LIKE)
+    @Notify(type = NotificationType.REVIEW_LIKE)
     public LikeReviewResponseDto likeReview(Long userId, Long reviewId) {
         Review review = reviewMapper.findById(reviewId)
                 .orElseThrow(() -> new CustomException("존재하는 리뷰가 없습니다.", ErrorCode.BAD_REQUEST));
@@ -135,15 +177,15 @@ public class ReviewServiceImpl implements ReviewService {
             isLike = true;
         }
         return LikeReviewResponseDto.builder()
-            .review(review)
-            .isLike(isLike)
-            .build();
+                .review(review)
+                .isLike(isLike)
+                .build();
     }
 
     @Override
     public ReviewMatchResponseDto getReviewMatches(Long userId, Long campaignProblemId) {
         User user = userMapper.findById(userId)
-            .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
+                .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.", ErrorCode.USER_NOT_FOUND));
 
         if (!campaignProblemMapper.existsCampaignProblem(campaignProblemId)) {
             throw new CustomException("존재하지 않는 캠페인 문제입니다.", ErrorCode.CAMPAIGN_PROBLEM_NOT_FOUND);
@@ -154,18 +196,18 @@ public class ReviewServiceImpl implements ReviewService {
         List<Algorithm> usedAlgorithmList = algorithmMapper.findAllBySubmissionId(submission.getId());
 
         ReviewMatchDetailResponseDto myReviewInfo = ReviewMatchDetailResponseDto.from(null,
-            SubmissionDetailResponseDto.from(submission, usedAlgorithmList),
-            UserInfoResponseDto.from(user));
+                SubmissionDetailResponseDto.from(submission, usedAlgorithmList),
+                UserInfoResponseDto.from(user));
 
         // reviewer 리스트 찾기
         List<ReviewMatchDetailResponseDto> reviewerList = submissionMapper.findReviewMatchDetailByTargetSubmissionId(
-            submission.getId());
+                submission.getId());
 
         // reviewee 리스트 찾기
         List<ReviewMatchDetailResponseDto> revieweeList = submissionMapper.findReviewTargets(userId,
-            campaignProblemId);
+                campaignProblemId);
 
-        return new ReviewMatchResponseDto(reviewerList,revieweeList,myReviewInfo);
+        return new ReviewMatchResponseDto(reviewerList, revieweeList, myReviewInfo);
     }
 
     @Override
@@ -174,38 +216,38 @@ public class ReviewServiceImpl implements ReviewService {
 
         long totalCount = reviewMapper.countMyRequireReviews(userId);
         PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
-            pageRequestDto.getLimit(), totalCount);
+                pageRequestDto.getLimit(), totalCount);
         SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
-            pageRequestDto.getSortDirection());
+                pageRequestDto.getSortDirection());
 
         return new PageResponseDto<>(requireReviews, pageInfo, sortInfo);
     }
 
     @Override
-    public PageResponseDto<MyReviewResponseDto> getMyReceiveReviews(Long userid, PageRequestDto pageRequestDto){
+    public PageResponseDto<MyReviewResponseDto> getMyReceiveReviews(Long userid, PageRequestDto pageRequestDto) {
         List<MyReviewResponseDto> receiveReviews = reviewMapper.findReceivedReviews(userid,
-            pageRequestDto);
+                pageRequestDto);
 
         long totalCount = reviewMapper.countReceivedReviews(userid);
         PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
-            pageRequestDto.getLimit(), totalCount);
+                pageRequestDto.getLimit(), totalCount);
         SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
-            pageRequestDto.getSortDirection());
+                pageRequestDto.getSortDirection());
 
         return new PageResponseDto<>(receiveReviews, pageInfo, sortInfo);
     }
 
     @Override
     public PageResponseDto<MyReviewResponseDto> getMyWrittenReviews(Long userId,
-        PageRequestDto pageRequestDto) {
+                                                                    PageRequestDto pageRequestDto) {
         List<MyReviewResponseDto> writtenReviews = reviewMapper.findWrittenReviews(userId,
-            pageRequestDto);
+                pageRequestDto);
 
         long totalCount = reviewMapper.countWrittenReviews(userId);
         PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
-            pageRequestDto.getLimit(), totalCount);
+                pageRequestDto.getLimit(), totalCount);
         SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
-            pageRequestDto.getSortDirection());
+                pageRequestDto.getSortDirection());
         return new PageResponseDto<>(writtenReviews, pageInfo, sortInfo);
     }
 

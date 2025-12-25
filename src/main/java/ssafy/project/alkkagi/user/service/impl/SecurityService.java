@@ -6,6 +6,8 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.alkkagi.commons.exception.CustomException;
+import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.user.entity.BlackListUser;
 import ssafy.project.alkkagi.user.repository.BlackListUserMapper;
 
@@ -87,5 +89,12 @@ public class SecurityService {
      */
     public boolean isBlacklistedUser(Long userId, String ip) {
         return blackListUserMapper.existsByUserIdAndIp(userId, ip);
+    }
+
+    public void accessDeniedBlackUser(Long userId, String ip) {
+        if (isBlacklistedUser(userId, ip)) {
+            log.warn("블랙 리스트 유저가 접근중입니다. IP : {} | BLACK-LIST USER PK : {}", ip, userId);
+            throw new CustomException("해당 IP는 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
     }
 }
