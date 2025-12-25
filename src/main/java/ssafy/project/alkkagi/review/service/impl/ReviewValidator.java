@@ -3,8 +3,11 @@ package ssafy.project.alkkagi.review.service.impl;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import ssafy.project.alkkagi.commons.constant.Constant;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
+import ssafy.project.alkkagi.user.entity.User;
+import ssafy.project.alkkagi.user.repository.UserMapper;
 import ssafy.project.alkkagi.user.service.impl.SecurityService;
 
 import java.util.Arrays;
@@ -15,19 +18,30 @@ import java.util.Arrays;
 public class ReviewValidator {
 
     private final SecurityService securityService;
+    private final UserMapper userMapper;
 
     private static final int MIN_REVIEW_LENGTH = 5;
     private static final int MAX_REVIEW_LENGTH = 5000;
-    private static final int MAX_LINE_LENGTH = 200; // 한 줄 최대 길이
+    private static final int MAX_LINE_LENGTH = 200;
 
     /**
      * 리뷰 내용 유효성 검증
      */
     public void validateReviewContent(String content, Long userId, String ip) {
 
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
         // 1. 기본 null/empty 체크
         if (content == null || content.trim().isEmpty()) {
-            securityService.recordFailedAccess(userId, ip, "빈 리뷰 제출 시도");
+            String reason = "빈 리뷰 제출 시도";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException("리뷰 내용을 입력해주세요.", ErrorCode.BAD_REQUEST);
         }
 
@@ -35,7 +49,14 @@ public class ReviewValidator {
 
         // 2. 길이 체크
         if (trimmed.length() < MIN_REVIEW_LENGTH) {
-            securityService.recordFailedAccess(userId, ip, "너무 짧은 리뷰 제출");
+            String reason = "너무 짧은 리뷰 제출 - " + trimmed.length() + "자";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException(
                     String.format("리뷰는 최소 %d자 이상이어야 합니다.", MIN_REVIEW_LENGTH),
                     ErrorCode.BAD_REQUEST
@@ -43,7 +64,14 @@ public class ReviewValidator {
         }
 
         if (trimmed.length() > MAX_REVIEW_LENGTH) {
-            securityService.recordFailedAccess(userId, ip, "과도하게 긴 리뷰 제출");
+            String reason = "과도하게 긴 리뷰 제출 - " + trimmed.length() + "자";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException(
                     String.format("리뷰는 최대 %d자까지 작성 가능합니다.", MAX_REVIEW_LENGTH),
                     ErrorCode.BAD_REQUEST
@@ -52,24 +80,33 @@ public class ReviewValidator {
 
         // 3. 의미 없는 반복 체크
         if (hasExcessiveRepetition(trimmed)) {
-            securityService.recordFailedAccess(userId, ip, "의미 없는 반복 문자 리뷰");
+            String reason = "의미 없는 반복 문자 리뷰";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException("유효하지 않은 리뷰입니다. (반복 문자 감지)", ErrorCode.BAD_REQUEST);
         }
 
-        // 4. 한 줄이 너무 긴 경우 체크 (스팸 방지)
+        // 4. 한 줄이 너무 긴 경우 체크
         if (hasTooLongLine(trimmed)) {
-            securityService.recordFailedAccess(userId, ip, "비정상적으로 긴 줄 포함 리뷰");
+            String reason = "비정상적으로 긴 줄 포함 리뷰";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException(
                     String.format("한 줄은 최대 %d자까지 작성 가능합니다.", MAX_LINE_LENGTH),
                     ErrorCode.BAD_REQUEST
             );
         }
 
-        // 5. URL 스팸 체크 (선택사항)
-        if (hasExcessiveUrls(trimmed)) {
-            securityService.recordFailedAccess(userId, ip, "URL 스팸 리뷰");
-            throw new CustomException("리뷰에 과도한 링크가 포함되어 있습니다.", ErrorCode.BAD_REQUEST);
-        }
     }
 
     /**
@@ -105,9 +142,5 @@ public class ReviewValidator {
                 .anyMatch(line -> line.length() > MAX_LINE_LENGTH);
     }
 
-    private boolean hasExcessiveUrls(String text) {
-        // http:// 또는 https://가 3개 이상이면 스팸으로 간주
-        long urlCount = text.toLowerCase().split("http").length - 1;
-        return urlCount >= 3;
-    }
+
 }

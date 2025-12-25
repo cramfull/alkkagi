@@ -49,20 +49,22 @@ public class SubmissionServiceImpl implements SubmissionService {
     @Override
     public void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto dto, HttpServletRequest request) {
 
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
         String ip = jwtTokenProvider.getIpFromRequest(request);
 
-        if (securityService.isBlacklistedUser(userId, ip)) {
-            log.warn("블랙리스트 유저 코드 제출 시도 - UserId: {}", userId);
-            throw new CustomException("귀하의 계정은 차단되었습니다.", ErrorCode.FORBIDDEN);
-        }
+        // 블랙리스트 체크
+        securityService.accessDeniedBlackUser(userId, ip);
 
+        // 코드 유효성 검증
         codeSubmissionValidator.validateCodeSubmission(dto.getCode(), dto.getLanguage(), userId, ip);
 
         boolean isFirstTimeUser = !submissionMapper.existsByUserIdAndCampaignProblemId(userId, campaignProblemId);
 
         boolean isFirstSuccess = dto.getIsSuccess() && !submissionMapper.existsSuccessByUserIdAndCampaignProblemId(userId, campaignProblemId);
 
-        // [Step 2] S3 업로드 및 제출 데이터 저장 (기존 로직)
+        // S3 업로드 및 제출 데이터 저장
         String codeUrl = s3Service.uploadText(userId, dto.getCode());
 
         Submission submission = Submission.builder()
@@ -81,7 +83,7 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         submissionMapper.createSubmission(submission);
 
-        // [Step 3] 알고리즘 리스트 저장 (기존 로직)
+        // 알고리즘 리스트 저장
         List<String> inputNames = dto.getAlgorithmList();
         if(inputNames != null && !inputNames.isEmpty()) {
             List<Algorithm> foundAlgorithms = algorithmMapper.getAlgorithm(inputNames);
@@ -93,14 +95,14 @@ public class SubmissionServiceImpl implements SubmissionService {
             }
         }
 
-        // [Step 4] 카운트 업데이트 실행
+        // 카운트 업데이트
         submissionMapper.updateCampaignProblemCounters(
                 dto.getIsSuccess(),
                 userId,
                 campaignProblemId,
-                true,             // submissionCount는 제출할 때마다 무조건 증가
-                isFirstTimeUser,  // 이 유저가 생전 처음 이 문제에 발을 들였다면 참여자 수 +1
-                isFirstSuccess    // 이 유저가 처음으로 정답을 맞췄다면 성공자 수 +1
+                true,
+                isFirstTimeUser,
+                isFirstSuccess
         );
     }
 

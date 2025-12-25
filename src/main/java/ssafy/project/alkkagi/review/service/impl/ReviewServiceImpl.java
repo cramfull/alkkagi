@@ -71,18 +71,26 @@ public class ReviewServiceImpl implements ReviewService {
     @Notify(type = NotificationType.NEW_REVIEW)
     public Review createReview(Long userId, CreateReviewRequestDto dto, HttpServletRequest request) {
 
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
         String ip = jwtTokenProvider.getIpFromRequest(request);
 
-        if (securityService.isBlacklistedUser(userId, ip)) {
-            log.warn("블랙리스트 유저 리뷰 작성 시도 - UserId: {}", userId);
-            throw new CustomException("귀하의 계정은 차단되었습니다.", ErrorCode.FORBIDDEN);
-        }
+        securityService.accessDeniedBlackUser(userId, ip);
 
         reviewValidator.validateReviewContent(dto.getContent(), userId, ip);
 
         boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
 
         if (!isParticipant) {
+            String reason = "리뷰 작성 권한 없음 - 캠페인 미참여";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
         }
 
@@ -108,11 +116,12 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     public void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto, HttpServletRequest request) {
 
+        User user = userMapper.findById(userId)
+                .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
         String ip = jwtTokenProvider.getIpFromRequest(request);
 
-        if (securityService.isBlacklistedUser(userId, ip)) {
-            throw new CustomException("귀하의 계정은 차단되었습니다.", ErrorCode.FORBIDDEN);
-        }
+        securityService.accessDeniedBlackUser(userId, ip);
 
         reviewValidator.validateReviewContent(updateReviewRequestDto.getContent(), userId, ip);
 
@@ -120,6 +129,14 @@ public class ReviewServiceImpl implements ReviewService {
                 .orElseThrow(() -> new CustomException("존재하지 않는 리뷰입니다.", ErrorCode.BAD_REQUEST));
 
         if (!review.getUserId().equals(userId)) {
+            String reason = "리뷰 수정 권한 없음 - 타인 리뷰";
+            String securityWarning = String.format(
+                    Constant.SECURITY_WARN_TEMPLATE,
+                    userId, user.getNickname(), ip, reason
+            );
+            log.warn(securityWarning);
+
+            securityService.recordFailedAccess(userId, ip, reason);
             throw new CustomException("본인의 리뷰만 수정할 수 있습니다.", ErrorCode.ACCESS_DENIED);
         }
 
