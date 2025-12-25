@@ -43,6 +43,17 @@ public class SubmissionController {
         return SuccessResponse.success("코드 제출 정보 상세 조회 성공", submissionDetailResponseDto);
     }
 
+    @GetMapping("/{campaignProblemId}/latest")
+    @ResponseStatus(HttpStatus.OK)
+    public SuccessResponse getDetailCodeLatestSubmission(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable("campaignProblemId") Long campaignProblemId
+    ) {
+        SubmissionDetailResponseDto submissionDetailResponseDto = submissionService.getLatestSubmission(
+            customUserDetails.getUserId(), campaignProblemId);
+        return SuccessResponse.success("코드 최신 제출 정보 상세 조회 성공", submissionDetailResponseDto);
+    }
+
     @GetMapping("/me")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse getAllCodeSubmissionByMe(
