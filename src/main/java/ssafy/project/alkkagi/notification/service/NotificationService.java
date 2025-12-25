@@ -7,6 +7,7 @@ import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 import ssafy.project.alkkagi.commons.exception.CustomException;
@@ -54,7 +55,7 @@ public class NotificationService {
         return emitter;
     }
 
-    @Transactional
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public void createAndSendNotification(
         Long userId,
         NotificationType notificationType,
@@ -71,6 +72,7 @@ public class NotificationService {
             .notificationPayload(payload)
             .message(message)
             .isRead(false)
+            .createdAt(LocalDateTime.now())
             .build();
 
         // 1. DB에 알림 저장
