@@ -18,6 +18,7 @@ import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
 import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
+import ssafy.project.alkkagi.submission.dto.response.UserSubmissionResponseDto;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
 import ssafy.project.alkkagi.submission.entity.Submission;
 import ssafy.project.alkkagi.submission.repository.AlgorithmMapper;
@@ -134,5 +135,25 @@ public class SubmissionServiceImpl implements SubmissionService {
             pageRequestDto.getSortDirection());
 
         return new PageResponseDto<>(mySubmissionResponseDtoList, pageInfo, sortInfo);
+    }
+
+    @Override
+    public PageResponseDto<UserSubmissionResponseDto> getAllSubmissionsByCampaignProblem(
+        Long userId, Long campaignProblemId, PageRequestDto pageRequestDto) {
+        User user = userMapper.findById(userId)
+            .orElseThrow(() -> new CustomException("존재하지 않는 회원입니다.",
+                ErrorCode.USER_NOT_FOUND));
+
+        List<UserSubmissionResponseDto> userSubmissionResponseDtoList = submissionMapper.findAllByCampaignProblemId(
+            campaignProblemId, pageRequestDto);
+
+        long totalCount = submissionMapper.countByCampaignProblemId(campaignProblemId);
+
+        PageInfo pageInfo = new PageInfo(pageRequestDto.getOffset() / pageRequestDto.getLimit(),
+            pageRequestDto.getLimit(), totalCount);
+        SortInfo sortInfo = new SortInfo(pageRequestDto.getSortBy(),
+            pageRequestDto.getSortDirection());
+
+        return new PageResponseDto<>(userSubmissionResponseDtoList, pageInfo, sortInfo);
     }
 }

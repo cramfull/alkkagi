@@ -7,6 +7,7 @@ import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
 import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
+import ssafy.project.alkkagi.submission.dto.response.UserSubmissionResponseDto;
 
 public interface SubmissionService {
 
@@ -15,4 +16,7 @@ public interface SubmissionService {
     SubmissionDetailResponseDto getDetailSubmissionInfo(Long submissionId);
 
     PageResponseDto<MySubmissionResponseDto> getAllCodeSubmissionByMe(Long userId, PageRequestDto pageRequestDto);
+
+    PageResponseDto<UserSubmissionResponseDto> getAllSubmissionsByCampaignProblem(Long userId,
+        Long campaignProblemId, PageRequestDto pageRequestDto);
 }
