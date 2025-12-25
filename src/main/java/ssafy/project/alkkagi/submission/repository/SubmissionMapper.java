@@ -4,6 +4,7 @@ import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.review.dto.response.ReviewMatchDetailResponseDto;
+import ssafy.project.alkkagi.submission.dto.SubmissionProblemQueryDto;
 import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.entity.Submission;
@@ -51,6 +52,8 @@ public interface SubmissionMapper {
     );
 
     List<Submission> findAllLatestByCampaignProblemId(Long campaignId);
+
+    List<SubmissionProblemQueryDto> findAllLatestWithProblemByCampaignProblemId(Long campaignId);
 
     Submission findSubmissionByUserIdAndCampaignProblemId(Long userId, Long campaignProblemId);
 
