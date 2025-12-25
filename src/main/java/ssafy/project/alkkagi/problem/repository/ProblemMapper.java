@@ -13,4 +13,6 @@ public interface ProblemMapper {
     List<Problem> searchProblems(@Param("platformType") String platformType, @Param("keyword") String keyword);
 
     Problem getProblem(Long campaignProblemId);
+
+    List<Problem> getTodayProblems();
 }

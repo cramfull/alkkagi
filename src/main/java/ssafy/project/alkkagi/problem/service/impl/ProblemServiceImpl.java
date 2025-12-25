@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.problem.service.impl;
 
+import java.util.List;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,5 +32,10 @@ public class ProblemServiceImpl implements ProblemService {
     @Override
     public Problem getProblem(Long campaignProblemId) {
         return problemMapper.getProblem(campaignProblemId);
+    }
+
+    @Override
+    public List<Problem> getTodayProblems() {
+        return problemMapper.getTodayProblems();
     }
 }
