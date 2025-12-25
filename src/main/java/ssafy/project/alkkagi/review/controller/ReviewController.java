@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.review.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -38,26 +39,30 @@ public class ReviewController {
         return SuccessResponse.success("리뷰 작성내역 조회를 성공했습니다.", reviewList);
     }
 
+    // -> 잘못된 접근 막기
     @PostMapping("")
     @ResponseStatus(HttpStatus.CREATED)
     public SuccessResponse createReview(
         @AuthenticationPrincipal CustomUserDetails customUserDetails,
-        @RequestBody CreateReviewRequestDto createReviewRequestDto
+        @RequestBody CreateReviewRequestDto createReviewRequestDto,
+        HttpServletRequest request
     ) {
         Long userId = customUserDetails.getUserId();
-        Review review = reviewService.createReview(userId, createReviewRequestDto);
+        Review review = reviewService.createReview(userId, createReviewRequestDto, request);
         return SuccessResponse.success("리뷰 작성 완료!", review);
     }
 
+    // -> create랑 같은결
     @PutMapping("/{reviewId}")
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse updateReview(
         @AuthenticationPrincipal CustomUserDetails customUserDetails,
         @RequestBody UpdateReviewRequestDto updateReviewRequestDto, // DTO 만들기
-        @PathVariable("reviewId") Long reviewId
+        @PathVariable("reviewId") Long reviewId,
+        HttpServletRequest request
     ) {
         Long userId = customUserDetails.getUserId();
-        reviewService.updateReview(userId, reviewId, updateReviewRequestDto);
+        reviewService.updateReview(userId, reviewId, updateReviewRequestDto, request);
         return SuccessResponse.success("리뷰 수정 성공!", null);
     }
 
@@ -65,10 +70,11 @@ public class ReviewController {
     @ResponseStatus(HttpStatus.OK)
     public SuccessResponse deleteReview(
         @AuthenticationPrincipal CustomUserDetails customUserDetails,
-        @PathVariable("reviewId") Long reviewId
+        @PathVariable("reviewId") Long reviewId,
+        HttpServletRequest request
     ) {
         Long userId = customUserDetails.getUserId();
-        reviewService.deleteReview(userId, reviewId);
+        reviewService.deleteReview(userId, reviewId, request);
         return SuccessResponse.success("리뷰 삭제 성공!", null);
     }
 

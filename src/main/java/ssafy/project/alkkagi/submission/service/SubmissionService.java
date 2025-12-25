@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.submission.service;
 
+import jakarta.servlet.http.HttpServletRequest;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
@@ -9,7 +10,7 @@ import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 
 public interface SubmissionService {
 
-    void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto createCodeSubmissionDto);
+    void createCodeSubmission(Long userId, Long campaignProblemId, CreateCodeSubmissionDto createCodeSubmissionDto, HttpServletRequest request);
 
     SubmissionDetailResponseDto getDetailSubmissionInfo(Long submissionId);
 

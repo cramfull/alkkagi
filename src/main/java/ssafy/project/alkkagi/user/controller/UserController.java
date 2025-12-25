@@ -57,7 +57,7 @@ public class UserController {
         Long userId = (customUserDetails != null) ? customUserDetails.getUserId() : null;
         userService.logout(userId);
         CookieUtils.deleteTokenCookie(response);
-        return SuccessResponse.success("로그웃에 성공했습니다.", null);
+        return SuccessResponse.success("로그아웃에 성공했습니다.", null);
     }
 
     @PostMapping("/check/emails")

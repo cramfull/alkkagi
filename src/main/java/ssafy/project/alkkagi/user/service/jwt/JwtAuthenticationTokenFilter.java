@@ -14,6 +14,8 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
+import ssafy.project.alkkagi.user.entity.BlackListUser;
+import ssafy.project.alkkagi.user.service.impl.SecurityService;
 import ssafy.project.alkkagi.user.service.security.CookieUtils;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
@@ -31,6 +33,7 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
 
     private final JwtTokenProvider jwtTokenProvider;
     private final RedisJwtService redisJwtService;
+    private final SecurityService securityService;
 
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
@@ -84,6 +87,13 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         }
 
         Long userId = Long.valueOf(token.get("subject"));
+
+        if (securityService.isBlacklistedUser(userId, currentIp)) {
+            log.warn("🚫 [FILTER BLOCKED] Blacklisted user attempted access - UserId: {}, IP: {}, URI: {}",
+                    userId, currentIp, request.getRequestURI());
+            throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
+
         String role = token.get("role");
         Collection<? extends GrantedAuthority> authorities = (role != null && !role.isEmpty())
                 ? Collections.singletonList(new SimpleGrantedAuthority(role))
@@ -115,6 +125,12 @@ public class JwtAuthenticationTokenFilter extends OncePerRequestFilter {
         if (!isIpValid(tokenIp, currentIp)) {
             log.warn("IP mismatch - Token IP: {}, Request IP: {}", tokenIp, currentIp);
             throw new CustomException("IP 불일치", ErrorCode.ACCESS_DENIED);
+        }
+
+        if (securityService.isBlacklistedUser(userId, currentIp)) {
+            log.warn("🚫 [FILTER BLOCKED] Blacklisted user attempted token reissue - UserId: {}, IP: {}, URI: {}",
+                    userId, currentIp, request.getRequestURI());
+            throw new CustomException("해당 계정은 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
         }
 
         // Redis에서 저장된 RT와 비교 검증

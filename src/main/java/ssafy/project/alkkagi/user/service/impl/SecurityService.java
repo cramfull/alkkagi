@@ -6,6 +6,8 @@ import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
+import ssafy.project.alkkagi.commons.exception.CustomException;
+import ssafy.project.alkkagi.commons.exception.ErrorCode;
 import ssafy.project.alkkagi.user.entity.BlackListUser;
 import ssafy.project.alkkagi.user.repository.BlackListUserMapper;
 
@@ -39,10 +41,10 @@ public class SecurityService {
             redisTemplate.expire(key, BLOCK_DURATION_MINUTES, TimeUnit.MINUTES);
         }
 
-        log.warn("Failed access recorded - UserId: {}, IP: {}, Count: {}, Reason: {}",
-                userId, ip, count, reason);
+        log.warn("부적절한 접근이 발생했습니다. - UserId: {}, IP: {}, Count: {}/{}, Reason: {}",
+                userId, ip, count, MAX_FAILED_ATTEMPTS, reason);
 
-        // 10번 이상이면 블랙리스트 추가
+        // MAX_FAILED_ATTEMPTS 이상이면 블랙리스트 추가
         if (count >= MAX_FAILED_ATTEMPTS) {
             addToBlackList(userId, ip, reason);
         }
@@ -54,7 +56,7 @@ public class SecurityService {
     private void addToBlackList(Long userId, String ip, String reason) {
         // 이미 블랙리스트에 있는지 확인
         if (blackListUserMapper.existsByUserIdAndIp(userId, ip)) {
-            log.warn("Already in blacklist - UserId: {}, IP: {}", userId, ip);
+            log.warn("이미 블랙리스트에 등록된 사용자입니다. - UserId: {}, IP: {}", userId, ip);
             return;
         }
 
@@ -72,7 +74,7 @@ public class SecurityService {
         String key = FAILED_ACCESS_PREFIX + userId + ":" + ip;
         redisTemplate.delete(key);
 
-        log.error("User added to blacklist - UserId: {}, IP: {}, Reason: {}", userId, ip, reason);
+        log.warn("사용자가 블랙리스트에 추가되었습니다. - UserId: {}, IP: {}, Reason: {}", userId, ip, reason);
     }
 
     /**
@@ -87,5 +89,15 @@ public class SecurityService {
      */
     public boolean isBlacklistedUser(Long userId, String ip) {
         return blackListUserMapper.existsByUserIdAndIp(userId, ip);
+    }
+
+    /**
+     * 블랙리스트 사용자 접근 거부
+     */
+    public void accessDeniedBlackUser(Long userId, String ip) {
+        if (isBlacklistedUser(userId, ip)) {
+            log.warn("블랙리스트 유저가 접근 시도 중입니다. - IP: {}, UserId: {}", ip, userId);
+            throw new CustomException("해당 IP는 차단되었습니다. 관리자에게 문의하세요.", ErrorCode.FORBIDDEN);
+        }
     }
 }

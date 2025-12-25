@@ -1,5 +1,6 @@
 package ssafy.project.alkkagi.submission.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -24,10 +25,11 @@ public class SubmissionController {
     public SuccessResponse submitCode(
             @AuthenticationPrincipal CustomUserDetails customUserDetails,
             @PathVariable("campaignProblemId") Long campaignProblemId,
-            @RequestBody CreateCodeSubmissionDto createCodeSubmissionDto
+            @RequestBody CreateCodeSubmissionDto createCodeSubmissionDto,
+            HttpServletRequest request
     ) {
         Long userId = customUserDetails.getUserId();
-        submissionService.createCodeSubmission(userId, campaignProblemId, createCodeSubmissionDto);
+        submissionService.createCodeSubmission(userId, campaignProblemId, createCodeSubmissionDto, request);
         return SuccessResponse.success("코드 제출을 성공했습니다.", null);
     }
 
