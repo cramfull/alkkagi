@@ -77,7 +77,7 @@ public class OpenAIService {
 
             SearchRequest searchRequest = SearchRequest.builder()
                 .query(userInput)
-                .topK(3)                // 상위 3개 문서 참조
+                .topK(2)                // 상위 3개 문서 참조
                 .similarityThreshold(0.5)
                 .build();
 
