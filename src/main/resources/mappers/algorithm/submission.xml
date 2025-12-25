@@ -28,6 +28,20 @@
         WHERE id = #{id}
     </select>
 
+    <select id="findLatestByCampaignProblemId" resultType="ssafy.project.alkkagi.submission.entity.Submission">
+        SELECT *
+        FROM submissions
+        WHERE campaign_problem_id = #{campaignProblemId}
+          AND user_id = #{userId}
+          AND id IN (
+            -- 해당 문제(cpId)에 대해 유저별로 가장 최근(MAX id) 제출만 골라냄
+            SELECT MAX(id)
+            FROM submissions
+            WHERE campaign_problem_id = #{campaignProblemId}
+            GROUP BY user_id)
+        ORDER BY created_at DESC
+    </select>
+
     <resultMap id="MySubmissionMap" type="ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto">
 
         <association property="submission" javaType="ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto">

@@ -5,7 +5,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 import ssafy.project.alkkagi.commons.constant.Constant;
 import ssafy.project.alkkagi.commons.dto.PageInfo;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
@@ -17,7 +16,6 @@ import ssafy.project.alkkagi.commons.utils.S3Service;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
 import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
-import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.UserSubmissionResponseDto;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
 import ssafy.project.alkkagi.submission.entity.Submission;
@@ -156,4 +154,13 @@ public class SubmissionServiceImpl implements SubmissionService {
 
         return new PageResponseDto<>(userSubmissionResponseDtoList, pageInfo, sortInfo);
     }
+
+    @Override
+    public SubmissionDetailResponseDto getLatestSubmission(Long userId, Long campaignProblemId) {
+        Submission submission = submissionMapper.findLatestByCampaignProblemId(userId, campaignProblemId)
+            .orElseThrow(() -> new CustomException("존재하는 제출이 없습니다.", ErrorCode.BAD_REQUEST));
+
+        List<Algorithm> usedAlgorithmList = algorithmMapper.findAllBySubmissionId(submission.getId());
+
+        return SubmissionDetailResponseDto.from(submission, usedAlgorithmList);    }
 }

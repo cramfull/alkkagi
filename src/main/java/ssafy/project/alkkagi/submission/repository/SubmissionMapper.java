@@ -24,6 +24,8 @@ public interface SubmissionMapper {
 
     Optional<Submission> findById(Long submissionId);
 
+    Optional<Submission> findLatestByCampaignProblemId(Long userId, Long campaignProblemId);
+
     List<MySubmissionResponseDto> selectMySubmissions(
         @Param("userId") Long userId,
         @Param("pageDto") PageRequestDto pageDto
