@@ -164,6 +164,73 @@
             GROUP BY user_id)
     </select>
 
+    <resultMap id="SubmissionProblemMap" type="ssafy.project.alkkagi.submission.dto.SubmissionProblemQueryDto">
+
+        <association property="submission" javaType="ssafy.project.alkkagi.submission.entity.Submission">
+            <id column="s_id" property="id"/>
+            <result column="s_language" property="language"/>
+            <result column="s_code" property="code"/>
+            <result column="s_exec_time" property="execTime"/>
+            <result column="s_memory" property="memory"/>
+            <result column="s_strategy" property="strategy"/>
+            <result column="s_is_success" property="isSuccess"/>
+            <result column="s_view_count" property="viewCount"/>
+            <result column="s_created_at" property="createdAt"/>
+            <result column="s_modified_at" property="modifiedAt"/>
+            <result column="s_user_id" property="userId"/>
+            <result column="s_campaign_problem_id" property="campaignProblemId"/>
+        </association>
+
+        <association property="problem" javaType="ssafy.project.alkkagi.problem.entity.Problem">
+            <id column="p_id" property="id"/>
+            <result column="p_platform_type" property="platformType"/>
+            <result column="p_problem_no" property="problemNo"/>
+            <result column="p_title" property="title"/>
+            <result column="p_difficulty_type" property="difficultyType"/>
+            <result column="p_problem_link" property="problemLink"/>
+        </association>
+    </resultMap>
+
+    <select id="findAllLatestWithProblemByCampaignProblemId" resultMap="SubmissionProblemMap">
+        SELECT
+            -- Submission Columns (별칭 s_*)
+            s.id                  AS s_id,
+            s.language            AS s_language,
+            s.code                AS s_code,
+            s.exec_time           AS s_exec_time,
+            s.memory              AS s_memory,
+            s.strategy            AS s_strategy,
+            s.is_success          AS s_is_success,
+            s.view_count          AS s_view_count,
+            s.created_at          AS s_created_at,
+            s.modified_at         AS s_modified_at,
+            s.user_id             AS s_user_id,
+            s.campaign_problem_id AS s_campaign_problem_id,
+
+            -- Problem Columns (별칭 p_*)
+            p.id                  AS p_id,
+            p.platform_type       AS p_platform_type,
+            p.problem_no          AS p_problem_no,
+            p.title               AS p_title,
+            p.difficulty_type     AS p_difficulty_type,
+            p.problem_link        AS p_problem_link
+
+        FROM submissions s
+                 -- 1) Submissions -> Campaigns_Problems 조인
+                 INNER JOIN campaigns_problems cp ON s.campaign_problem_id = cp.id
+            -- 2) Campaigns_Problems -> Problems 조인
+                 INNER JOIN problems p ON cp.problem_id = p.id
+
+        WHERE s.campaign_problem_id = #{campaignProblemId}
+          AND s.id IN (
+            -- 해당 문제에 대해 유저별 가장 최근 제출만 선택
+            SELECT MAX(id)
+            FROM submissions
+            WHERE campaign_problem_id = #{campaignProblemId}
+            GROUP BY user_id
+        )
+    </select>
+
     <select id="findSubmissionByUserIdAndCampaignProblemId" resultType="ssafy.project.alkkagi.submission.entity.Submission">
       SELECT s.id,
              s.language,
@@ -317,4 +384,75 @@
         solved_count = solved_count + <if test="incSolved">1</if><if test="!incSolved">0</if>
         WHERE id = #{id}
     </update>
+
+    <resultMap id="UserSubmissionResultMap" type="ssafy.project.alkkagi.submission.dto.response.UserSubmissionResponseDto">
+        <association property="submission" javaType="ssafy.project.alkkagi.submission.entity.Submission">
+            <id property="id" column="s_id"/>
+            <result property="language" column="s_language"/>
+            <result property="code" column="s_code"/>
+            <result property="execTime" column="s_exec_time"/>
+            <result property="memory" column="s_memory"/>
+            <result property="strategy" column="s_strategy"/>
+            <result property="isSuccess" column="s_is_success"/>
+            <result property="viewCount" column="s_view_count"/>
+            <result property="createdAt" column="s_created_at"/>
+            <result property="modifiedAt" column="s_modified_at"/>
+            <result property="userId" column="s_user_id"/>
+            <result property="campaignProblemId" column="s_campaign_problem_id"/>
+        </association>
+        <association property="user" javaType="ssafy.project.alkkagi.user.dto.response.UserInfoResponseDto">
+            <id property="userId" column="u_id"/>
+            <result property="email" column="u_email"/>
+            <result property="description" column="u_description"/>
+            <result property="nickname" column="u_nickname"/>
+            <result property="profileImage" column="u_profile_image"/>
+            <result property="createdAt" column="u_created_at"/>
+            <result property="modifiedAt" column="u_modified_at"/>
+        </association>
+    </resultMap>
+
+    <sql id="selectUserSubmissionColumns">
+        SELECT
+            s.id AS s_id, s.language AS s_language, s.code AS s_code,
+            s.exec_time AS s_exec_time, s.memory AS s_memory, s.strategy AS s_strategy,
+            s.is_success AS s_is_success, s.view_count AS s_view_count,
+            s.created_at AS s_created_at, s.modified_at AS s_modified_at,
+            s.user_id AS s_user_id, s.campaign_problem_id AS s_campaign_problem_id,
+            u.id AS u_id, u.email AS u_email, u.description AS u_description,
+            u.nickname AS u_nickname, u.profile_image AS u_profile_image,
+            u.created_at AS u_created_at, u.modified_at AS u_modified_at
+        FROM submissions s
+                 JOIN users u ON s.user_id = u.id
+    </sql>
+
+    <select id="findAllByCampaignProblemId" resultMap="UserSubmissionResultMap">
+        <include refid="selectUserSubmissionColumns" />
+        WHERE s.campaign_problem_id = #{campaignProblemId}
+
+        ORDER BY
+        <choose>
+            <when test="pageDto.sortBy == 'viewCount'">
+                s.view_count
+            </when>
+            <otherwise>
+                s.created_at
+            </otherwise>
+        </choose>
+
+        <if test="pageDto.sortDirection != null and pageDto.sortDirection.equalsIgnoreCase('ASC')">
+            ASC
+        </if>
+        <if test="pageDto.sortDirection == null or !pageDto.sortDirection.equalsIgnoreCase('ASC')">
+            DESC
+        </if>
+
+        LIMIT #{pageDto.limit}
+        OFFSET #{pageDto.offset}
+    </select>
+
+    <select id="countByCampaignProblemId" resultType="long">
+        SELECT COUNT(*)
+        FROM submissions
+        WHERE campaign_problem_id = #{campaignProblemId}
+    </select>
 </mapper>

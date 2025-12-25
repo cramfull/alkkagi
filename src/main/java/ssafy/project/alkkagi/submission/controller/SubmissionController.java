@@ -10,6 +10,7 @@ import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
 import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
+import ssafy.project.alkkagi.submission.dto.response.UserSubmissionResponseDto;
 import ssafy.project.alkkagi.submission.service.SubmissionService;
 import ssafy.project.alkkagi.user.service.security.CustomUserDetails;
 
@@ -68,5 +69,28 @@ public class SubmissionController {
 
         // 3. 응답
         return SuccessResponse.success("내가 푼 문제 조회 성공", mySubmissionList);
+    }
+
+    @GetMapping("/{campaignProblemId}/lists")
+    public SuccessResponse getCampaignProblemSubmissions(
+        @AuthenticationPrincipal CustomUserDetails customUserDetails,
+        @PathVariable Long campaignProblemId,
+        @RequestParam(value = "sortBy", defaultValue = "createdAt") String sortBy,
+        @RequestParam(value = "sortDirection", defaultValue = "desc") String sortDirection,
+        @RequestParam(value = "limit", defaultValue = "10") Integer limit,
+        @RequestParam(value = "offset", defaultValue = "0") Integer offset
+    ){
+        PageRequestDto pageRequestDto = PageRequestDto.builder()
+            .limit(limit)
+            .offset(offset)
+            .sortBy(sortBy)
+            .sortDirection(sortDirection)
+            .build();
+
+        PageResponseDto<UserSubmissionResponseDto> submissionList = submissionService.getAllSubmissionsByCampaignProblem(
+            customUserDetails.getUserId(),
+            campaignProblemId, pageRequestDto);
+
+        return SuccessResponse.success("제출 리스트 조회 성공!", submissionList);
     }
 }

@@ -2,6 +2,7 @@ package ssafy.project.alkkagi.submission.service;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ssafy.project.alkkagi.campaign.entity.CampaignProblem;
@@ -10,9 +11,11 @@ import ssafy.project.alkkagi.campaign.repository.CampaignProblemMapper;
 import ssafy.project.alkkagi.campaign.repository.CampaignUserMapper;
 import ssafy.project.alkkagi.submission.dto.ReviewCandidateQueryDto;
 import ssafy.project.alkkagi.submission.dto.SubmissionAlgorithmFlatDto;
+import ssafy.project.alkkagi.submission.dto.SubmissionProblemQueryDto;
 import ssafy.project.alkkagi.submission.entity.Algorithm;
 import ssafy.project.alkkagi.submission.entity.ReviewMatch;
 import ssafy.project.alkkagi.submission.entity.Submission;
+import ssafy.project.alkkagi.submission.event.SubmissionAIReviewEvent;
 import ssafy.project.alkkagi.submission.repository.AlgorithmMapper;
 import ssafy.project.alkkagi.submission.repository.ReviewMatchMapper;
 import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
@@ -33,23 +36,37 @@ public class ReviewMatchService {
     private final CampaignUserMapper campaignUserMapper;
     private final CampaignProblemMapper campaignProblemMapper;
 
-    public List<CampaignProblem> getPendingMatches() {
-        return campaignProblemMapper.findPendingMatches();
-    }
-
-    public void updateIsMatched(Long campaignProblemId) {
-        campaignProblemMapper.updateIsMatched(campaignProblemId);
-    }
+    private final ApplicationEventPublisher applicationEventPublisher;
 
     @Transactional
     public void processDeadline(Long campaignProblemId) {
-        log.info("Starting deadline processing for Problem ID: {}", campaignProblemId);
-
+        log.info("Starting deadline processing for campaign_problem ID: {}", campaignProblemId);
         // 1. 미제출자(No-Show) 페널티 부여
         handleNoShowUsers(campaignProblemId);
 
-        // 2. 제출자 대상 리뷰 매칭 로직 실행
-        matchReviewers(campaignProblemId);
+        List<SubmissionProblemQueryDto> allSubmissionWithProblemList = submissionMapper.findAllLatestWithProblemByCampaignProblemId(campaignProblemId);
+
+        List<Submission> allSubmissions = allSubmissionWithProblemList.stream()
+            .map(SubmissionProblemQueryDto::getSubmission).toList();
+
+        if (allSubmissions.isEmpty()) {
+            log.info("No submissions found for campaignProblemId: {}", campaignProblemId);
+            return;
+        }
+
+        // 2. AI 리뷰 이벤트 발행하여 새로운 트랜잭션으로 AI 리뷰 등록
+        publishAiReviewEvents(allSubmissionWithProblemList);
+
+        // 3. 제출자 대상 리뷰 매칭 로직 실행
+        matchReviewers(allSubmissions, campaignProblemId);
+    }
+
+    private void publishAiReviewEvents(List<SubmissionProblemQueryDto> allSubmissions) {
+        log.info("AI Review Events published for size = {}", allSubmissions.size());
+
+        for (SubmissionProblemQueryDto sp : allSubmissions) {
+            applicationEventPublisher.publishEvent(new SubmissionAIReviewEvent(sp.getSubmission(), sp.getProblem()));
+        }
     }
 
     private void handleNoShowUsers(Long campaignProblemId) {
@@ -68,9 +85,7 @@ public class ReviewMatchService {
         }
     }
 
-    private void matchReviewers(Long campaignProblemId) {
-
-        List<Submission> allSubmissions = submissionMapper.findAllLatestByCampaignProblemId(campaignProblemId);
+    private void matchReviewers(List<Submission> allSubmissions, Long campaignProblemId) {
 
         if (allSubmissions.isEmpty()) {
             log.info("No submissions found for campaignProblemId: {}", campaignProblemId);
@@ -199,4 +214,14 @@ public class ReviewMatchService {
         if (!map.containsKey(submissionId)) return Collections.emptyList();
         return map.get(submissionId).stream().map(Algorithm::getId).collect(Collectors.toList());
     }
+
+
+    public List<CampaignProblem> getPendingMatches() {
+        return campaignProblemMapper.findPendingMatches();
+    }
+
+    public void updateIsMatched(Long campaignProblemId) {
+        campaignProblemMapper.updateIsMatched(campaignProblemId);
+    }
+
 }
