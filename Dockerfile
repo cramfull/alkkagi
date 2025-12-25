@@ -1,4 +1,4 @@
-# 1단계: 빌드 스테이지 - Maven 공식 이미지 사용
+gigi# 1단계: 빌드 스테이지 - Maven 공식 이미지 사용
 FROM maven:3.9-eclipse-temurin-17 AS build
 WORKDIR /app
 
