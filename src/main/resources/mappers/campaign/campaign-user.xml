@@ -64,4 +64,10 @@
         AND cu.user_id = #{userId}
     </select>
 
+    <select id="countActiveUser">
+        SELECT count(*)
+        FROM campaigns_users cu
+        WHERE cu.campaign_id = #{campaignId}
+          AND cu.campaign_user_status = 'ACTIVE'
+    </select>
 </mapper>

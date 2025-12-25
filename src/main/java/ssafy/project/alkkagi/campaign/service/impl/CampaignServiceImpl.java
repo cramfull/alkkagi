@@ -127,12 +127,13 @@ public class CampaignServiceImpl implements CampaignService {
             throw new CustomException("이미 시작된 캠페인은 참여할 수 없습니다.", ErrorCode.BAD_REQUEST);
         }
 
-        if (campaign.getCapacity() >= Constant.LIMIT_CAMPAIGN_CAPACITY) {
-            throw new CustomException(String.format("캠페인의 정원은 %d명을 넘을 수 없습니다.", Constant.LIMIT_CAMPAIGN_CAPACITY), ErrorCode.BAD_REQUEST);
-        }
-
         if (campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId)) {
             throw new CustomException("이미 참여 중인 캠페인입니다.", ErrorCode.BAD_REQUEST);
+        }
+
+        long campaignUserCount = campaignUserMapper.countActiveUser(campaignId);
+        if (campaignUserCount >= campaign.getCapacity()) {
+            throw new CustomException(String.format("캠페인의 정원은 %d명을 넘을 수 없습니다.", Constant.LIMIT_CAMPAIGN_CAPACITY), ErrorCode.BAD_REQUEST);
         }
 
         CampaignUser campaignUser = CampaignUser.builder()
@@ -238,10 +239,13 @@ public class CampaignServiceImpl implements CampaignService {
         Campaign campaign = campaignMapper.findById(campaignId)
                 .orElseThrow(() -> new CustomException("존재하지 않는 캠페인입니다.", ErrorCode.BAD_REQUEST));
 
+        Long headCount = campaignUserMapper.countActiveUser(campaignId);
+
         Boolean isParticipated = campaignUserMapper.existsByUserIdAndCampaignId(userId, campaignId);
 
         return CampaignDetailResponseDto.from(
                 campaign,
+                headCount,
                 isParticipated
         );
     }
