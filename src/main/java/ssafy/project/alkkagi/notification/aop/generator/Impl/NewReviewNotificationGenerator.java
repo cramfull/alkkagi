@@ -24,7 +24,7 @@ public class NewReviewNotificationGenerator implements NotificationGenerator {
 
     @Override
     public NotificationType supports() {
-        return NotificationType.NEW_REVIEW;
+        return NotificationType.REVIEW_NEW;
     }
 
     @Override
@@ -58,7 +58,7 @@ public class NewReviewNotificationGenerator implements NotificationGenerator {
 
         return NotificationCommand.builder()
             .receiverId(receiverId)
-            .notificationType(NotificationType.NEW_REVIEW)
+            .notificationType(NotificationType.REVIEW_NEW)
             .payload(payload)
             .message(message)
             .build();

@@ -5,10 +5,14 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
+import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectRequest;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
+import software.amazon.awssdk.services.s3.model.S3Exception;
 import ssafy.project.alkkagi.commons.exception.CustomException;
 import ssafy.project.alkkagi.commons.exception.ErrorCode;
 
@@ -98,6 +102,32 @@ public class S3Service {
 
         s3Client.putObject(putObjectRequest, RequestBody.fromString(text));
         return convertToCloudFrontUrl(s3Key);
+    }
+
+    public String downloadText(String textUrl) {
+        // 1. URL 유효성 검사
+        if (textUrl == null || textUrl.isBlank()) {
+            return "";
+        }
+        // 2. CloudFront URL에서 S3 Key 추출
+        String s3Key = extractS3Key(textUrl);
+        try {
+            // 3. S3 객체 요청 생성
+            GetObjectRequest getObjectRequest = GetObjectRequest.builder()
+                .bucket(bucketName)
+                .key(s3Key)
+                .build();
+            // 4. 바이트로 가져와서 UTF-8 문자열로 변환 (SDK v2 기능 활용)
+            ResponseBytes<GetObjectResponse> objectBytes = s3Client.getObjectAsBytes(getObjectRequest);
+            return objectBytes.asUtf8String();
+
+        } catch (S3Exception e) {
+            log.error("S3 텍스트 파일 다운로드 실패 (S3 에러): {}", textUrl, e);
+            throw new CustomException("파일을 찾을 수 없거나 접근할 수 없습니다.", ErrorCode.NOT_FOUND); // 적절한 ErrorCode 사용
+        } catch (Exception e) {
+            log.error("S3 텍스트 파일 다운로드 실패 (시스템 에러): {}", textUrl, e);
+            throw new CustomException("파일 다운로드 중 오류가 발생했습니다.", ErrorCode.INTERNAL_SERVER_ERROR);
+        }
     }
 
     // TODO : FileUploadException 발생 vs CustomException 발생 ?

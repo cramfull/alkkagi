@@ -34,6 +34,7 @@ import ssafy.project.alkkagi.submission.repository.ReviewMatchMapper;
 import ssafy.project.alkkagi.submission.repository.SubmissionMapper;
 import ssafy.project.alkkagi.user.dto.response.UserInfoResponseDto;
 import ssafy.project.alkkagi.user.entity.User;
+import ssafy.project.alkkagi.user.entity.UserRole;
 import ssafy.project.alkkagi.user.repository.UserMapper;
 import ssafy.project.alkkagi.user.service.impl.SecurityService;
 import ssafy.project.alkkagi.user.service.jwt.JwtTokenProvider;
@@ -68,7 +69,7 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
-    @Notify(type = NotificationType.NEW_REVIEW)
+    @Notify(type = NotificationType.REVIEW_NEW)
     public Review createReview(Long userId, CreateReviewRequestDto dto, HttpServletRequest request) {
 
         User user = userMapper.findById(userId)
@@ -81,16 +82,8 @@ public class ReviewServiceImpl implements ReviewService {
         reviewValidator.validateReviewContent(dto.getContent(), userId, ip);
 
         boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
-
-        if (!isParticipant) {
-            String reason = "리뷰 작성 권한 없음 - 캠페인 미참여";
-            String securityWarning = String.format(
-                    Constant.SECURITY_WARN_TEMPLATE,
-                    userId, user.getNickname(), ip, reason
-            );
-            log.warn(securityWarning);
-
-            securityService.recordFailedAccess(userId, ip, reason);
+        boolean isAdmin = userMapper.findUserRoleById(userId).equals(UserRole.ADMIN);
+        if(!isParticipant && !isAdmin) {
             throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
         }
 
@@ -114,6 +107,36 @@ public class ReviewServiceImpl implements ReviewService {
     }
 
     @Override
+    @Notify(type = NotificationType.REVIEW_NEW)
+    public void createReviewByBot(Long userId, CreateReviewRequestDto dto) {
+        User user = userMapper.findById(userId)
+            .orElseThrow(() -> new CustomException("존재하는 유저가 없습니다.", ErrorCode.UNAUTHORIZED));
+
+        boolean isParticipant = reviewMapper.canUserReview(userId, dto.getSubmissionId());
+        boolean isAdmin = userMapper.findUserRoleById(userId).equals(UserRole.ADMIN);
+        if(!isParticipant && !isAdmin) {
+            throw new CustomException("캠페인에 참여한 사용자만 리뷰를 제출 할 수 있습니다.", ErrorCode.BAD_REQUEST);
+        }
+
+        // 요구된 리뷰에 존재한다면 isDone으로 상태 변경
+        reviewMatchMapper.updateIsDone(userId, dto.getSubmissionId());
+
+        Review response = Review.builder()
+            .userId(userId)
+            .submissionId(dto.getSubmissionId())
+            .content(dto.getContent())
+            .codeLine(dto.getCodeLine())
+            .parentReviewId(dto.getParentReviewId())
+            .likeCount(0L)
+            .createdAt(LocalDateTime.now())
+            .modifiedAt(LocalDateTime.now())
+            .build();
+
+        reviewMapper.createReview(response);
+    }
+
+    @Override
+    @Notify(type = NotificationType.REVIEW_UPDATE)
     public void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto, HttpServletRequest request) {
 
         User user = userMapper.findById(userId)

@@ -20,6 +20,8 @@ public interface ReviewService {
 
     Review createReview(Long userId, CreateReviewRequestDto dto, HttpServletRequest request);
 
+    void createReviewByBot(Long userId, CreateReviewRequestDto dto);
+
     void updateReview(Long userId, Long reviewId, UpdateReviewRequestDto updateReviewRequestDto, HttpServletRequest request);
 
     void deleteReview(Long userId, Long reviewId, HttpServletRequest request);
