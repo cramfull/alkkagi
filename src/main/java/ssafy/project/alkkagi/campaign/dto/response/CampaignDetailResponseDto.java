@@ -15,9 +15,10 @@ public record CampaignDetailResponseDto(
         LocalDateTime endDate,
         LocalDateTime createdAt,
         LocalDateTime modifiedAt,
+        Long headCount,
         Boolean isParticipated
 ) {
-    public static CampaignDetailResponseDto from(Campaign campaign, Boolean isParticipated) {
+    public static CampaignDetailResponseDto from(Campaign campaign, Long headCount, Boolean isParticipated) {
         return new CampaignDetailResponseDto(
                 campaign.getId(),
                 campaign.getTitle(),
@@ -28,6 +29,7 @@ public record CampaignDetailResponseDto(
                 campaign.getEndDate(),
                 campaign.getCreatedAt(),
                 campaign.getModifiedAt(),
+                headCount,
                 isParticipated
         );
     }
