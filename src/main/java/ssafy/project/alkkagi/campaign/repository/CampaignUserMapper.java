@@ -22,4 +22,6 @@ public interface CampaignUserMapper {
         @Param("campaignProblemId") Long campaignProblemId);
 
     void updatePenaltyAndStatus(@Param("userId") Long userId, @Param("campaignId") Long campaignId);
+
+    long countActiveUser(@Param("campaignId") Long campaignId);
 }
