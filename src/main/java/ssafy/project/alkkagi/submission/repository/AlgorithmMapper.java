@@ -14,7 +14,7 @@ public interface AlgorithmMapper {
 
     List<Algorithm> getAlgorithm(@Param("names")List<String> names);
 
-    List<Algorithm> findAllBySubmissionId(Long submissionId);
+    List<Algorithm> findAllBySubmissionId(Long campaignProblemId);
 
     List<SubmissionAlgorithmFlatDto> findAllAlgorithmsByCampaignId(Long campaignId);
 }

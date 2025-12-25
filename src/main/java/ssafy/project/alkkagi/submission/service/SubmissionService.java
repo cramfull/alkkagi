@@ -1,6 +1,7 @@
 package ssafy.project.alkkagi.submission.service;
 
 import jakarta.servlet.http.HttpServletRequest;
+import java.util.Optional;
 import ssafy.project.alkkagi.commons.dto.PageRequestDto;
 import ssafy.project.alkkagi.commons.dto.PageResponseDto;
 import ssafy.project.alkkagi.submission.dto.request.CreateCodeSubmissionDto;
@@ -8,6 +9,7 @@ import ssafy.project.alkkagi.submission.dto.response.MySubmissionResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionDetailResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.SubmissionListResponseDto;
 import ssafy.project.alkkagi.submission.dto.response.UserSubmissionResponseDto;
+import ssafy.project.alkkagi.submission.entity.Submission;
 
 public interface SubmissionService {
 
@@ -19,4 +21,6 @@ public interface SubmissionService {
 
     PageResponseDto<UserSubmissionResponseDto> getAllSubmissionsByCampaignProblem(Long userId,
         Long campaignProblemId, PageRequestDto pageRequestDto);
+
+    SubmissionDetailResponseDto getLatestSubmission(Long userId, Long campaignProblemId);
 }
